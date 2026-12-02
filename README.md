@@ -133,8 +133,11 @@ Tama Blackdoor
 Jika kamu menyukai project tamacamera.id, dukung pengembangannya dengan cara:
 
  •  ⭐ Berikan Star pada repository GitHub.
+ 
  •  🍴 Fork repository untuk mengembangkan versi kamu sendiri.
+ 
  •  📢 Bagikan project ini kepada teman atau komunitas.
+ 
  •  🐛 Laporkan bug atau berikan saran melalui GitHub Issues.
 
 Setiap dukungan membantu project ini terus berkembang.
