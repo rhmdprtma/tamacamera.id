@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>tamacamera.id - by Tama-ID</title>
+<link rel="icon" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="tamacamera.id">
+<link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs" type="module"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#000;z-index:20}
+.top-left{display:flex;align-items:center;gap:8px}
+.top-left img{width:28px;height:28px;border-radius:8px;object-fit:cover;border:1px solid #333}
+.top-left b{font-size:16px;letter-spacing:-.5px}
+.top-left b span{color:#f56300}
+.top-right{display:flex;align-items:center;gap:8px}
+.byBadge{background:#1c1c1e;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #333}
+#clock{color:#aaa;font-size:12px}
+.view{flex:1;position:relative;overflow:hidden;background:#111}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#drawCanvas{z-index:3;pointer-events:none}
+#handCanvas{z-index:4;pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:10;pointer-events:none}
+.badge{position:absolute;z-index:5;background:rgba(0,0,0,.65);backdrop-filter:blur(10px);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700}
+#modeBadge{top:10px;left:10px}
+#lensBadge{top:10px;right:10px;background:#f56300}
+#count{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:110px;font-weight:900;z-index:6;text-shadow:0 0 30px #f56300;display:none}
+#hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.6);padding:8px 14px;border-radius:999px;font-size:12px;white-space:nowrap}
+.controls{padding:12px 14px 18px;background:#000}
+.lensRow{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.lensRow::-webkit-scrollbar{display:none}
+.lensRow button{flex-shrink:0;padding:9px 14px;border-radius:999px;border:1px solid #333;background:#1c1c1e;color:#fff;font-size:12px;font-weight:700}
+.lensRow button.active{background:#f56300;border-color:#f56300}
+.gestureRow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.gestureRow button{padding:11px 4px;border-radius:14px;border:1px solid #333;background:#1c1c1e;color:#fff;font-size:11px}
+.gestureRow button.active{background:#0071e3}
+.shutterRow{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.thumb{width:52px;height:52px;border-radius:12px;background:#222;border:1px solid #333;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.shutter{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:#fff}
+.shutter:active{transform:scale(.92)}
+.tool{width:52px;height:52px;border-radius:50%;background:#1c1c1e;border:1px solid #333;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
+#start{position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:auto}
+#start img.logo{width:100px;height:100px;border-radius:24px;object-fit:cover;border:2px solid #f56300;margin-bottom:14px}
+#start h1{font-size:30px;line-height:1.15;margin:8px 0 12px}
+#start p{color:#aaa;line-height:1.6;margin-bottom:16px;font-size:14px}
+.bigBtn{background:#f56300;color:#fff;border:none;padding:16px 34px;border-radius:999px;font-size:16px;font-weight:800}
+.card{background:#1c1c1e;border-radius:16px;padding:12px;margin:6px 0;text-align:left;font-size:12px;line-height:1.7;color:#ccc;width:100%;max-width:360px}
+.card b{color:#fff}
+.gallery{position:fixed;inset:0;background:#000;z-index:99;display:none;flex-direction:column}
+.gHead{display:flex;justify-content:space-between;padding:14px}
+.gGrid{flex:1;overflow:auto;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gGrid img{width:100%;border-radius:14px}
+</style>
+</head>
+<body>
+
+<div id="start">
+  <img src="logo.jpg" class="logo" onerror="this.style.display='none'">
+  <div style="color:#f56300;font-weight:800;letter-spacing:2px;font-size:12px">tamacamera.id</div>
+  <h1>Kamera Gesture<br>di iPhone Lu!</h1>
+  <p>TAMAYANA RETROLENS by Tama-ID.<br>100% HTML + AI Tangan, gak perlu install.</p>
+  <div class="card">
+    <b>✋ TELAPAK = Auto Foto 3-2-1</b><br>
+    <b>✌️ PEACE = Ganti Lensa</b><br>
+    <b>☝️ TUNJUK = Gambar di Udara</b><br>
+    <b>✊ KEPAL = Hapus Gambar</b><br>
+    <b>🎞️ 7 Lensa Retro: MONO, KONTRAS, FILM, GARIS, AMBANG, DITHER, NEGATIF</b>
+  </div>
+  <button class="bigBtn" onclick="startCam()">📸 Buka Kamera</button>
+  <p style="font-size:11px;margin-top:12px">Buka via Safari • HTTPS (Github Pages) • Izinkan Kamera<br>by Tama-ID</p>
+</div>
+
+<div class="top">
+  <div class="top-left">
+    <img src="logo.jpg" onerror="this.style.display='none'">
+    <b>tamacamera<span>.id</span></b>
+  </div>
+  <div class="top-right">
+    <span class="byBadge">by Tama-ID</span>
+    <span id="clock">00:00</span>
+  </div>
+</div>
+
+<div class="view">
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="drawCanvas"></canvas>
+  <canvas id="handCanvas"></canvas>
+  <div id="flash"></div>
+  <div class="badge" id="modeBadge">MODE: LENSA • ✋ = FOTO</div>
+  <div class="badge" id="lensBadge">MONO</div>
+  <div id="count">3</div>
+  <div id="hint">✋ Tahan Telapak = Foto • ✌️ = Ganti Lensa</div>
+</div>
+
+<div class="controls">
+  <div class="lensRow" id="lensRow">
+    <button onclick="setLens(0,this)" class="active">MONO</button>
+    <button onclick="setLens(1,this)">KONTRAS</button>
+    <button onclick="setLens(2,this)">FILM</button>
+    <button onclick="setLens(3,this)">GARIS</button>
+    <button onclick="setLens(4,this)">AMBANG</button>
+    <button onclick="setLens(5,this)">DITHER</button>
+    <button onclick="setLens(6,this)">NEGATIF</button>
+  </div>
+  <div class="gestureRow">
+    <button onclick="setMode('LENSA')" id="btnLENSA" class="active">📷<br>LENSA</button>
+    <button onclick="setMode('GAMBAR')" id="btnGAMBAR">✏️<br>GAMBAR</button>
+    <button onclick="clearDraw()">🗑️<br>HAPUS</button>
+    <button onclick="openGallery()">🖼️<br>GALERI</button>
+  </div>
+  <div class="shutterRow">
+    <div class="thumb" onclick="openGallery()"><img id="lastThumb"></div>
+    <div class="shutter" onclick="takePhoto()"></div>
+    <div style="display:flex;gap:8px">
+      <div class="tool" onclick="switchCam()">⇄</div>
+      <div class="tool" onclick="toggleColor()">🎨</div>
+    </div>
+  </div>
+  <p style="text-align:center;color:#888;font-size:11px;margin-top:10px">tamacamera.id • by Tama-ID • Foto ke-download otomatis</p>
+</div>
+
+<div class="gallery" id="gallery">
+  <div class="gHead"><b>📸 Galeri (<span id="galCount">0</span>)</b><button onclick="closeGallery()" style="background:#fff;color:#000;border:none;padding:8px 16px;border-radius:999px;font-weight:700">Tutup ✕</button></div>
+  <div class="gGrid" id="gGrid"></div>
+</div>
+
+<script type="module">
+import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+let video=document.getElementById('video'), drawCanvas=document.getElementById('drawCanvas'), handCanvas=document.getElementById('handCanvas');
+let dctx=drawCanvas.getContext('2d'), hctx=handCanvas.getContext('2d');
+let stream=null, facing='environment', landmarker=null, running=false;
+let mode='LENSA', lensIdx=0, photos=[], penColor='#00ffff', penIdx=0;
+let lastDraw=null, smooth=null, holdStart=0, lastGesture='', peaceStart=0;
+let LENSA=['MONO','KONTRAS','FILM','GARIS','AMBANG','DITHER','NEGATIF'];
+let PENA=['#00ffff','#ff00ff','#ffaa00','#ffffff','#00ff88'];
+let offCanvas=document.createElement('canvas'), octx=offCanvas.getContext('2d',{willReadFrequently:true});
+setInterval(()=>{let d=new Date();document.getElementById('clock').innerText=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},1000);
+window.startCam=async()=>{
+  try{
+    let vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    landmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:"GPU"},runningMode:"VIDEO",numHands:1,minHandDetectionConfidence:0.5,minTrackingConfidence:0.5});
+    if(stream) stream.getTracks().forEach(t=>t.stop());
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.srcObject=stream; await video.play();
+    document.getElementById('start').style.display='none';
+    resize(); running=true; requestAnimationFrame(loop);
+  }catch(e){alert('Gagal buka kamera bung! Pastiin buka lewat HTTPS + Izinkan Kamera. Error: '+e.message)}
+};
+function resize(){drawCanvas.width=handCanvas.width=offCanvas.width=video.videoWidth||960;drawCanvas.height=handCanvas.height=offCanvas.height=video.videoHeight||540;}
+window.switchCam=async()=>{facing=facing==='environment'?'user':'environment';await window.startCam()};
+window.setLens=(i,btn)=>{lensIdx=i;document.querySelectorAll('#lensRow button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('lensBadge').innerText=LENSA[i]};
+window.setMode=(m)=>{mode=m;document.getElementById('btnLENSA').classList.toggle('active',m==='LENSA');document.getElementById('btnGAMBAR').classList.toggle('active',m==='GAMBAR');document.getElementById('modeBadge').innerText=m==='LENSA'?'MODE: LENSA • ✋ = FOTO':'MODE: GAMBAR • ☝️ = GAMBAR';document.getElementById('hint').innerText=m==='LENSA'?'✋ Tahan Telapak = Foto • ✌️ = Ganti Lensa':'☝️ Tunjuk = Gambar • ✊ Kepal = Hapus • ✋ = Balik'};
+window.clearDraw=()=>{dctx.clearRect(0,0,drawCanvas.width,drawCanvas.height);lastDraw=null;smooth=null};
+window.toggleColor=()=>{penIdx=(penIdx+1)%PENA.length;penColor=PENA[penIdx];alert('Warna pena: '+penColor)};
+function applyLens(){
+  let w=offCanvas.width,h=offCanvas.height;
+  octx.drawImage(video,0,0,w,h);
+  let img=octx.getImageData(0,0,w,h), d=img.data;
+  for(let i=0;i<d.length;i+=4){
+    let r=d[i],g=d[i+1],b=d[i+2];
+    let gray=0.299*r+0.587*g+0.114*b;
+    if(lensIdx===0){d[i]=d[i+1]=d[i+2]=gray;}
+    if(lensIdx===1){let v=Math.max(0,Math.min(255,Math.pow(gray/255,1.6)*300-22));d[i]=d[i+1]=d[i+2]=v;}
+    if(lensIdx===2){d[i]=d[i+1]=d[i+2]=Math.max(0,Math.min(255,gray+(Math.random()-0.5)*18));}
+    if(lensIdx===3){let v=gray>120?255:gray*0.2;d[i]=d[i+1]=d[i+2]=v;}
+    if(lensIdx===4){let v=gray>110?255:0;d[i]=d[i+1]=d[i+2]=v;}
+    if(lensIdx===5){let x=(i/4)%w,y=Math.floor((i/4)/w);let bayer=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21][(y%8)*8+(x%8)]*4;let v=gray>bayer?255:0;d[i]=d[i+1]=d[i+2]=v;}
+    if(lensIdx===6){d[i]=d[i+1]=d[i+2]=255-gray;}
+  }
+  octx.putImageData(img,0,0); return offCanvas;
+}
+function getGesture(lm){
+  const dist=(a,b)=>Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y);
+  let open=[]; open.push(dist(4,17)>dist(2,17)*1.15);
+  [[8,6],[12,10],[16,14],[20,18]].forEach(([t,p])=>open.push(dist(t,0)>dist(p,0)*1.12));
+  if(open.every(v=>v)) return 'TELAPAK';
+  if(!open.some(v=>v)) return 'KEPAL';
+  if(open[1]&&open[2]&&!open[3]&&!open[4]) return 'PEACE';
+  if(open[1]&&!open[2]&&!open[3]&&!open[4]) return 'TUNJUK';
+  return 'LAIN';
+}
+async function loop(){
+  if(!running) return;
+  if(video.videoWidth>0){
+    if(drawCanvas.width!==video.videoWidth) resize();
+    let filtered=applyLens();
+    hctx.clearRect(0,0,handCanvas.width,handCanvas.height);
+    hctx.drawImage(filtered,0,0,handCanvas.width,handCanvas.height);
+    hctx.drawImage(drawCanvas,0,0);
+    if(landmarker){
+      let res=landmarker.detectForVideo(video,performance.now());
+      if(res.landmarks && res.landmarks.length>0){
+        let lm=res.landmarks[0]; let g=getGesture(lm); let now=Date.now();
+        hctx.fillStyle='#00ffff'; lm.forEach(p=>{hctx.beginPath();hctx.arc(p.x*handCanvas.width,p.y*handCanvas.height,5,0,Math.PI*2);hctx.fill()});
+        if(g!==lastGesture){holdStart=now;lastGesture=g;if(g!=='PEACE') peaceStart=0;}
+        let hold=(now-holdStart)/1000;
+        if(mode==='LENSA'){
+          if(g==='TELAPAK' && hold>1.2){doCountdown();holdStart=now+5000;}
+          if(g==='PEACE'){ if(!peaceStart) peaceStart=now; if((now-peaceStart)/1000>0.8){window.setLens((lensIdx+1)%7,null);document.querySelectorAll('#lensRow button').forEach((b,idx)=>b.classList.toggle('active',idx===lensIdx));document.getElementById('lensBadge').innerText=LENSA[lensIdx];peaceStart=now+1000;} }
+        } else {
+          if(g==='KEPAL'){window.clearDraw();holdStart=now+800;}
+          if(g==='TELAPAK' && hold>1.0){window.setMode('LENSA');holdStart=now+1000;}
+          if(g==='TUNJUK'){
+            let x=lm[8].x*handCanvas.width, y=lm[8].y*handCanvas.height;
+            if(!smooth) smooth={x,y}; smooth.x+=(x-smooth.x)*0.5; smooth.y+=(y-smooth.y)*0.5;
+            if(lastDraw){dctx.strokeStyle=penColor; dctx.lineWidth=6; dctx.lineCap='round'; dctx.beginPath(); dctx.moveTo(lastDraw.x,lastDraw.y); dctx.lineTo(smooth.x,smooth.y); dctx.stroke();}
+            lastDraw={x:smooth.x,y:smooth.y};
+            hctx.beginPath(); hctx.arc(smooth.x,smooth.y,12,0,Math.PI*2); hctx.strokeStyle=penColor; hctx.lineWidth=2; hctx.stroke();
+          } else {lastDraw=null;smooth=null;}
+        }
+        document.getElementById('hint').innerText=`Tangan: ${g} • ${mode} • ${LENSA[lensIdx]}`;
+      }
+    }
+  }
+  requestAnimationFrame(loop);
+}
+function doCountdown(){let c=document.getElementById('count');let n=3;c.style.display='block';c.innerText=n;let iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);c.style.display='none';takePhoto();}else{c.innerText=n}},700);}
+window.takePhoto=()=>{
+  let f=document.getElementById('flash');f.style.opacity='0.8';setTimeout(()=>f.style.opacity='0',150);
+  let c=document.createElement('canvas');c.width=handCanvas.width;c.height=handCanvas.height;
+  let ctx=c.getContext('2d');ctx.drawImage(handCanvas,0,0);
+  ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(12,c.height-48,360,36);ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';ctx.fillText(`tamacamera.id • by Tama-ID • ${LENSA[lensIdx]}`,22,c.height-24);
+  let url=c.toDataURL('image/jpeg',0.9);photos.push(url);
+  document.getElementById('lastThumb').src=url;
+  let a=document.createElement('a');a.href=url;a.download=`tamacamera-${Date.now()}.jpg`;a.click();
+};
+window.openGallery=()=>{
+  document.getElementById('gallery').style.display='flex';
+  document.getElementById('galCount').innerText=photos.length;
+  document.getElementById('gGrid').innerHTML=photos.map((p,i)=>`<img src="${p}">`).join('')||'<p style="color:#888;grid-column:1/-1;text-align:center;padding:40px">Belum ada foto bung!</p>';
+};
+window.closeGallery=()=>{document.getElementById('gallery').style.display='none'};
+</script>
+</body>
+</html>
