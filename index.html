@@ -1,1643 +1,2088 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080611">
-  <title>tamacamera.id - by Tama-ID</title>
-  <link rel="icon" href="logo.jpg">
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    :root {
-      --accent: #ff4bd8;
-      --accent2: #9366ff;
-      --cyan: #58f2ff;
-      --safe-t: env(safe-area-inset-top, 0px);
-      --safe-b: env(safe-area-inset-bottom, 0px);
-    }
-
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      background: #05040b;
-      overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-      color: #fff;
-    }
-
-    #wrap {
-      position: relative;
-      width: 100vw;
-      height: 100dvh;
-      overflow: hidden;
-      background: #000;
-      isolation: isolate;
-    }
-
-    video,
-    #out {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    video {
-      display: none;
-    }
-
-    /* ================= TOP - MELAYANG, GAK NUTUPIN KAMERA ================= */
-    #top {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: calc(14px + var(--safe-t)) 16px 0;
-      pointer-events: none;
-    }
-
-    .top-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      background: rgba(0, 0, 0, .35);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 6px 12px 6px 6px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, .18);
-    }
-
-    .top-left img {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid rgba(255, 255, 255, .9);
-    }
-
-    .top-left b {
-      font-size: 13px;
-      letter-spacing: -.2px;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
-    }
-
-    .top-by {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .4px;
-      color: rgba(255, 255, 255, .9);
-      background: rgba(0, 0, 0, .35);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 8px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, .18);
-      text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
-    }
-
-    /* ================= HINT KECIL ================= */
-    #hint {
-      position: absolute;
-      left: 50%;
-      top: calc(64px + var(--safe-t));
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, .45);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-      z-index: 10;
-      transition: opacity .4s;
-      border: 1px solid rgba(255, 255, 255, .12);
-    }
-
-    #hint.hide {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* ================= PORTAL AESTHETIC - NEON GRADIENT ================= */
-    #portal {
-      position: absolute;
-      z-index: 6;
-      pointer-events: none;
-      display: none;
-      transition: opacity .2s;
-    }
-
-    #portal.siap {
-      animation: portalPulse .8s ease-in-out infinite alternate;
-    }
-
-    @keyframes portalPulse {
-      from {
-        filter: drop-shadow(0 0 6px rgba(255, 75, 216, .5));
-      }
-      to {
-        filter: drop-shadow(0 0 16px rgba(88, 242, 255, .9));
-      }
-    }
-
-    .corner {
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      filter: drop-shadow(0 0 8px rgba(255, 75, 216, .8));
-    }
-
-    .corner::before,
-    .corner::after {
-      content: "";
-      position: absolute;
-      background: linear-gradient(135deg, #ff4bd8, #9366ff, #58f2ff);
-      border-radius: 99px;
-    }
-
-    .corner::before {
-      width: 100%;
-      height: 4px;
-    }
-
-    .corner::after {
-      width: 4px;
-      height: 100%;
-    }
-
-    .corner.tl {
-      top: 0;
-      left: 0;
-    }
-
-    .corner.tl::before {
-      top: 0;
-      left: 0;
-    }
-
-    .corner.tl::after {
-      top: 0;
-      left: 0;
-    }
-
-    .corner.tr {
-      top: 0;
-      right: 0;
-    }
-
-    .corner.tr::before {
-      top: 0;
-      right: 0;
-    }
-
-    .corner.tr::after {
-      top: 0;
-      right: 0;
-    }
-
-    .corner.bl {
-      bottom: 0;
-      left: 0;
-    }
-
-    .corner.bl::before {
-      bottom: 0;
-      left: 0;
-    }
-
-    .corner.bl::after {
-      bottom: 0;
-      left: 0;
-    }
-
-    .corner.br {
-      bottom: 0;
-      right: 0;
-    }
-
-    .corner.br::before {
-      bottom: 0;
-      right: 0;
-    }
-
-    .corner.br::after {
-      bottom: 0;
-      right: 0;
-    }
-
-    .portal-dot {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 10px #fff, 0 0 18px #ff4bd8;
-    }
-
-    .portal-dot.tl {
-      top: -2px;
-      left: -2px;
-    }
-
-    .portal-dot.tr {
-      top: -2px;
-      right: -2px;
-    }
-
-    .portal-dot.bl {
-      bottom: -2px;
-      left: -2px;
-    }
-
-    .portal-dot.br {
-      bottom: -2px;
-      right: -2px;
-    }
-
-    #portalLabel {
-      position: absolute;
-      left: 50%;
-      top: -38px;
-      transform: translateX(-50%);
-      background: rgba(255, 255, 255, .12);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 1.2px;
-      white-space: nowrap;
-      border: 1px solid rgba(255, 255, 255, .35);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .3);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, .6);
-    }
-
-    /* ================= COUNTDOWN AESTHETIC ================= */
-    #center {
-      position: absolute;
-      left: 50%;
-      top: 44%;
-      transform: translate(-50%, -50%);
-      z-index: 10;
-      display: none;
-      text-align: center;
-      pointer-events: none;
-    }
-
-    #ring {
-      width: 92px;
-      height: 92px;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, #ff4bd8, #9366ff, #58f2ff, #ff4bd8);
-      padding: 3px;
-      animation: spin 1s linear infinite;
-      box-shadow: 0 0 28px rgba(255, 75, 216, .55);
-    }
-
-    #ringInner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, .55);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    #countNum {
-      font-size: 38px;
-      font-weight: 900;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, .8);
-    }
-
-    /* ================= FLASH ================= */
-    #flash {
-      position: absolute;
-      inset: 0;
-      background: #fff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 15;
-      transition: opacity .18s;
-    }
-
-    #flash.on {
-      opacity: .85;
-    }
-
-    /* ================= BOTTOM - MELAYANG, KAMERA TETEP KELIATAN ================= */
-    #bottom {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 10;
-      padding: 10px 14px calc(14px + var(--safe-b));
-      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .25) 45%, rgba(0, 0, 0, .55));
-    }
-
-    #lensPill {
-      text-align: center;
-      margin-bottom: 10px;
-    }
-
-    #lensPill span {
-      display: inline-block;
-      background: rgba(0, 0, 0, .45);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      border: 1px solid rgba(255, 255, 255, .18);
-    }
-
-    #lensRow {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 12px;
-      scrollbar-width: none;
-      justify-content: flex-start;
-    }
-
-    #lensRow::-webkit-scrollbar {
-      display: none;
-    }
-
-    .lens {
-      flex: 0 0 auto;
-      padding: 8px 15px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, .18);
-      background: rgba(0, 0, 0, .35);
-      backdrop-filter: blur(10px);
-      color: #fff;
-      font-weight: 700;
-      font-size: 11px;
-    }
-
-    .lens.on {
-      background: linear-gradient(135deg, #ff4bd8, #9366ff);
-      border-color: #fff;
-      box-shadow: 0 0 18px rgba(255, 75, 216, .6);
-    }
-
-    #ctrl {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .ctrl-side {
-      flex: 1;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      min-width: 0;
-    }
-
-    .ctrl-side:last-child {
-      justify-content: flex-end;
-    }
-
-    .btn {
-      padding: 10px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, .22);
-      background: rgba(0, 0, 0, .35);
-      backdrop-filter: blur(10px);
-      color: #fff;
-      font-weight: 700;
-      font-size: 11px;
-      white-space: nowrap;
-    }
-
-    .btn.on {
-      background: #58f2ff;
-      color: #000;
-      border-color: #58f2ff;
-    }
-
-    #galThumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1.5px solid rgba(255, 255, 255, .8);
-      background: #222;
-      flex: 0 0 auto;
-      padding: 0;
-    }
-
-    #galThumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    #shutterWrap {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #shutter {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: #fff;
-      border: 4px solid rgba(255, 255, 255, .9);
-      box-shadow: 0 0 0 4px rgba(255, 255, 255, .18), 0 8px 25px rgba(0, 0, 0, .4);
-      flex: 0 0 auto;
-      transition: transform .15s;
-    }
-
-    #shutter:active {
-      transform: scale(.88);
-    }
-
-    #subRow {
-      display: flex;
-      gap: 6px;
-      justify-content: center;
-      margin-top: 10px;
-    }
-
-    #subRow .btn {
-      padding: 7px 11px;
-      font-size: 10px;
-    }
-
-    #penRow {
-      display: none;
-      gap: 8px;
-      justify-content: center;
-      padding-bottom: 10px;
-    }
-
-    .pen {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, .7);
-    }
-
-    .pen.on {
-      border-color: #58f2ff;
-      transform: scale(1.2);
-    }
-
-    #toast {
-      position: absolute;
-      left: 50%;
-      bottom: calc(200px + var(--safe-b));
-      transform: translateX(-50%);
-      background: #fff;
-      color: #000;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 12px;
-      z-index: 20;
-      display: none;
-      white-space: nowrap;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, .4);
-    }
-
-    #start {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse at 50% 10%, rgba(168, 85, 247, .3), transparent 40%), linear-gradient(160deg, #0e0a1b, #05040a 65%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      z-index: 30;
-    }
-
-    #start img {
-      width: 120px;
-      height: 120px;
-      border-radius: 28px;
-      border: 2px solid rgba(255, 255, 255, .5);
-      object-fit: cover;
-      box-shadow: 0 0 40px rgba(168, 85, 247, .4);
-    }
-
-    #start h1 {
-      font-size: 34px;
-      line-height: 1.05;
-      margin: 18px 0 6px;
-    }
-
-    #start h1 span {
-      color: #ff4bd8;
-    }
-
-    #start p {
-      color: #bbb;
-      font-size: 13px;
-      line-height: 1.6;
-      max-width: 360px;
-    }
-
-    #startBtn {
-      margin-top: 22px;
-      background: linear-gradient(135deg, #ff4bd8, #9366ff);
-      color: #fff;
-      border: none;
-      padding: 15px 32px;
-      border-radius: 999px;
-      font-weight: 900;
-      font-size: 16px;
-    }
-
-    #gallery {
-      position: fixed;
-      inset: 0;
-      background: #090810;
-      z-index: 40;
-      display: none;
-      overflow-y: auto;
-      padding: calc(16px + var(--safe-t)) 14px calc(24px + var(--safe-b));
-    }
-
-    #galHead {
-      position: sticky;
-      top: 0;
-      background: #090810;
-      padding-bottom: 12px;
-    }
-
-    #galList {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .galItem {
-      background: #1a1a1a;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, .1);
-    }
-
-    .galItem img {
-      width: 100%;
-      aspect-ratio: 1/1;
-      object-fit: cover;
-      display: block;
-    }
-
-    .galItem .meta {
-      padding: 8px;
-    }
-
-    .galItem .meta b {
-      font-size: 11px;
-    }
-
-    .galItem .meta span {
-      display: block;
-      color: #888;
-      font-size: 10px;
-      margin: 2px 0 8px;
-    }
-
-    .galBtns {
-      display: flex;
-      gap: 6px;
-    }
-
-    .galBtns button {
-      flex: 1;
-      padding: 8px;
-      border-radius: 999px;
-      border: none;
-      font-weight: 800;
-      font-size: 11px;
-    }
-
-    .dl {
-      background: #58f2ff;
-    }
-
-    .del {
-      background: #333;
-      color: #fff;
-    }
-
-    #viewer {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, .95);
-      z-index: 50;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    #viewer img {
-      max-width: 100%;
-      max-height: 75vh;
-      border-radius: 16px;
-      object-fit: contain;
-    }
-
-    #viewer .vbtn {
-      margin-top: 14px;
-      display: flex;
-      gap: 8px;
-      width: 100%;
-    }
-
-    #viewer .vbtn button {
-      flex: 1;
-      padding: 13px;
-      border-radius: 999px;
-      border: none;
-      font-weight: 900;
-    }
-
-    @media (max-width: 380px) {
-      #shutter {
-        width: 60px;
-        height: 60px;
-      }
-
-      .btn {
-        font-size: 10px;
-        padding: 8px 9px;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#080611">
+    <title>tamacamera.id - by Tama-ID</title>
+    <link rel="icon" href="logo.jpg">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --safe-t: env(safe-area-inset-top, 0px);
+            --safe-b: env(safe-area-inset-bottom, 0px);
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: #05040b;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            color: #fff;
+        }
+
+        #wrap {
+            position: relative;
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+            background: #000;
+        }
+
+        video,
+        #out {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        video {
+            display: none;
+        }
+
+        /* ============================================================
+           TOP BAR - MELAYANG, TIDAK MENUTUP KAMERA
+        ============================================================ */
+        #top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: calc(12px + var(--safe-t)) 14px 0;
+            pointer-events: none;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 5px 11px 5px 5px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .top-left img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid #fff;
+        }
+
+        .top-left b {
+            font-size: 13px;
+            letter-spacing: -0.2px;
+        }
+
+        .top-by {
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 8px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        /* ============================================================
+           HINT
+        ============================================================ */
+        #hint {
+            position: absolute;
+            left: 50%;
+            top: calc(62px + var(--safe-t));
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            z-index: 10;
+            transition: opacity 0.4s;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        #hint.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ============================================================
+           HUD KAYAK DI VIDEO PYTHON
+           ATAS : MODE | FPS
+           BAWAH : LENSA | FOTO
+        ============================================================ */
+        #hudTop {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100px + var(--safe-t));
+            z-index: 9;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 16px;
+            pointer-events: none;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        #hudTop span:last-child {
+            color: #ffe600;
+        }
+
+        #hudBottom {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: calc(195px + var(--safe-b));
+            z-index: 9;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 16px;
+            pointer-events: none;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        #hudBottom span:last-child {
+            color: #ffe600;
+        }
+
+        /* ============================================================
+           COUNTDOWN GEDE KAYAK DI VIDEO : 3 - 2 - 1
+        ============================================================ */
+        #center {
+            position: absolute;
+            left: 50%;
+            top: 44%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            display: none;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        #countNum {
+            font-size: 92px;
+            font-weight: 900;
+            line-height: 1;
+            text-shadow: 0 0 24px rgba(255, 0, 200, 0.8), 0 4px 12px rgba(0, 0, 0, 0.8);
+        }
+
+        #countNum.c3 {
+            color: #ffe600;
+        }
+
+        #countNum.c2 {
+            color: #ff8a00;
+        }
+
+        #countNum.c1 {
+            color: #ff00c8;
+        }
+
+        /* ============================================================
+           FLASH
+        ============================================================ */
+        #flash {
+            position: absolute;
+            inset: 0;
+            background: #fff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 15;
+            transition: opacity 0.18s;
+        }
+
+        #flash.on {
+            opacity: 0.85;
+        }
+
+        /* ============================================================
+           BOTTOM - MELAYANG
+        ============================================================ */
+        #bottom {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 10;
+            padding: 8px 14px calc(12px + var(--safe-b));
+            background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0.55));
+        }
+
+        #lensPill {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        #lensPill span {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        #lensRow {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scrollbar-width: none;
+        }
+
+        #lensRow::-webkit-scrollbar {
+            display: none;
+        }
+
+        .lens {
+            flex: 0 0 auto;
+            padding: 8px 15px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #fff;
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        .lens.on {
+            background: linear-gradient(135deg, #ff4bd8, #9366ff);
+            border-color: #fff;
+            box-shadow: 0 0 18px rgba(255, 75, 216, 0.6);
+        }
+
+        #ctrl {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .ctrl-side {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .ctrl-side:last-child {
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #fff;
+            font-weight: 700;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .btn.on {
+            background: #58f2ff;
+            color: #000;
+            border-color: #58f2ff;
+        }
+
+        #galThumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            background: #222;
+            flex: 0 0 auto;
+            padding: 0;
+        }
+
+        #galThumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        #shutterWrap {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #shutter {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #fff;
+            border: 4px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18), 0 8px 25px rgba(0, 0, 0, 0.4);
+            flex: 0 0 auto;
+            transition: transform 0.15s;
+        }
+
+        #shutter:active {
+            transform: scale(0.88);
+        }
+
+        #subRow {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        #subRow .btn {
+            padding: 7px 11px;
+            font-size: 10px;
+        }
+
+        #penRow {
+            display: none;
+            gap: 8px;
+            justify-content: center;
+            padding-bottom: 10px;
+        }
+
+        .pen {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .pen.on {
+            border-color: #58f2ff;
+            transform: scale(1.2);
+        }
+
+        #toast {
+            position: absolute;
+            left: 50%;
+            bottom: calc(200px + var(--safe-b));
+            transform: translateX(-50%);
+            background: #fff;
+            color: #000;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 12px;
+            z-index: 20;
+            display: none;
+            white-space: nowrap;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ============================================================
+           LAYAR AWAL
+        ============================================================ */
+        #start {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 10%, rgba(168, 85, 247, 0.3), transparent 40%), linear-gradient(160deg, #0e0a1b, #05040a 65%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            z-index: 30;
+        }
+
+        #start img {
+            width: 120px;
+            height: 120px;
+            border-radius: 28px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            object-fit: cover;
+            box-shadow: 0 0 40px rgba(168, 85, 247, 0.4);
+        }
+
+        #start h1 {
+            font-size: 34px;
+            line-height: 1.05;
+            margin: 18px 0 6px;
+        }
+
+        #start h1 span {
+            color: #ff4bd8;
+        }
+
+        #start p {
+            color: #bbb;
+            font-size: 13px;
+            line-height: 1.6;
+            max-width: 360px;
+        }
+
+        #startBtn {
+            margin-top: 22px;
+            background: linear-gradient(135deg, #ff4bd8, #9366ff);
+            color: #fff;
+            border: none;
+            padding: 15px 32px;
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: 16px;
+        }
+
+        /* ============================================================
+           GALERI
+        ============================================================ */
+        #gallery {
+            position: fixed;
+            inset: 0;
+            background: #090810;
+            z-index: 40;
+            display: none;
+            overflow-y: auto;
+            padding: calc(16px + var(--safe-t)) 14px calc(24px + var(--safe-b));
+        }
+
+        #galHead {
+            position: sticky;
+            top: 0;
+            background: #090810;
+            padding-bottom: 12px;
+        }
+
+        #galList {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .galItem {
+            background: #1a1a1a;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .galItem img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+        }
+
+        .galItem .meta {
+            padding: 8px;
+        }
+
+        .galItem .meta b {
+            font-size: 11px;
+        }
+
+        .galItem .meta span {
+            display: block;
+            color: #888;
+            font-size: 10px;
+            margin: 2px 0 8px;
+        }
+
+        .galBtns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .galBtns button {
+            flex: 1;
+            padding: 8px;
+            border-radius: 999px;
+            border: none;
+            font-weight: 800;
+            font-size: 11px;
+        }
+
+        .dl {
+            background: #58f2ff;
+        }
+
+        .del {
+            background: #333;
+            color: #fff;
+        }
+
+        /* ============================================================
+           VIEWER FOTO
+        ============================================================ */
+        #viewer {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 50;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        #viewer img {
+            max-width: 100%;
+            max-height: 75vh;
+            border-radius: 16px;
+            object-fit: contain;
+        }
+
+        #viewer .vbtn {
+            margin-top: 14px;
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        #viewer .vbtn button {
+            flex: 1;
+            padding: 13px;
+            border-radius: 999px;
+            border: none;
+            font-weight: 900;
+        }
+
+        @media (max-width: 380px) {
+            #shutter {
+                width: 60px;
+                height: 60px;
+            }
+
+            .btn {
+                font-size: 10px;
+                padding: 8px 9px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-  <div id="wrap">
-    <video id="cam" playsinline muted></video>
-    <canvas id="out"></canvas>
-    <div id="flash"></div>
+    <div id="wrap">
 
-    <div id="top">
-      <div class="top-left">
-        <img src="logo.jpg" alt="logo">
-        <b>tamacamera.id</b>
-      </div>
-      <div class="top-by">by Tama-ID</div>
-    </div>
+        <video id="cam" playsinline muted></video>
+        <canvas id="out"></canvas>
+        <div id="flash"></div>
 
-    <div id="hint">Bentuk L 2 tangan, satukan, lalu tarik</div>
-
-    <div id="portal">
-      <div class="corner tl"></div>
-      <div class="corner tr"></div>
-      <div class="corner bl"></div>
-      <div class="corner br"></div>
-      <div class="portal-dot tl"></div>
-      <div class="portal-dot tr"></div>
-      <div class="portal-dot bl"></div>
-      <div class="portal-dot br"></div>
-      <div id="portalLabel">✨ MONO</div>
-    </div>
-
-    <div id="center">
-      <div id="ring">
-        <div id="ringInner">
-          <span id="countNum">3</span>
-        </div>
-      </div>
-    </div>
-
-    <div id="toast">✅ Tersimpan di Galeri</div>
-
-    <div id="bottom">
-      <div id="penRow"></div>
-
-      <div id="lensPill">
-        <span id="lensName">● MONO</span>
-      </div>
-
-      <div id="lensRow"></div>
-
-      <div id="ctrl">
-        <div class="ctrl-side">
-          <button class="btn" id="modeBtn">✏️ Gambar</button>
+        <div id="top">
+            <div class="top-left">
+                <img src="logo.jpg" alt="logo">
+                <b>tamacamera.id</b>
+            </div>
+            <div class="top-by">by Tama-ID</div>
         </div>
 
-        <div id="shutterWrap">
-          <button id="shutter" aria-label="Ambil foto"></button>
+        <div id="hint">Bentuk L 2 tangan, satukan, lalu tarik</div>
+
+        <div id="hudTop">
+            <span id="hudMode">MODE LENSA</span>
+            <span id="hudFps">FPS 30</span>
         </div>
 
-        <div class="ctrl-side">
-          <button id="galThumb" aria-label="Galeri">
-            <span style="font-size:18px">🖼️</span>
-          </button>
-          <button class="btn" id="flipBtn">⇄</button>
+        <div id="hudBottom">
+            <span id="hudLensa">LENSA | MONO</span>
+            <span id="hudFoto">FOTO 0</span>
         </div>
-      </div>
 
-      <div id="subRow">
-        <button class="btn" id="soundBtn">🔊 On</button>
-        <button class="btn" id="clearBtn">🧹 Hapus Gambar</button>
-        <button class="btn" id="saveBtn">💾 Simpan</button>
-      </div>
+        <div id="center">
+            <div id="countNum" class="c3">3</div>
+        </div>
+
+        <div id="toast">✅ Tersimpan di Galeri</div>
+
+        <div id="bottom">
+            <div id="penRow"></div>
+
+            <div id="lensPill">
+                <span id="lensName">● MONO</span>
+            </div>
+
+            <div id="lensRow"></div>
+
+            <div id="ctrl">
+                <div class="ctrl-side">
+                    <button class="btn" id="modeBtn">✏️ Gambar</button>
+                </div>
+
+                <div id="shutterWrap">
+                    <button id="shutter" aria-label="Ambil foto"></button>
+                </div>
+
+                <div class="ctrl-side">
+                    <button id="galThumb" aria-label="Galeri">
+                        <span style="font-size:18px">🖼️</span>
+                    </button>
+                    <button class="btn" id="flipBtn">⇄</button>
+                </div>
+            </div>
+
+            <div id="subRow">
+                <button class="btn" id="soundBtn">🔊 On</button>
+                <button class="btn" id="clearBtn">🧹 Hapus Gambar</button>
+                <button class="btn" id="saveBtn">💾 Simpan</button>
+            </div>
+        </div>
+
+        <div id="start">
+            <img src="logo.jpg" alt="logo">
+            <h1>tamacamera.id<br><span>by Tama-ID</span></h1>
+            <p>
+                Kamera Gesture Retro.<br>
+                Bentuk <b>L 2 tangan</b> jadi bingkai, diemin 3 detik = foto.<br>
+                Foto masuk <b>Galeri</b>.
+            </p>
+            <button id="startBtn">📸 BUKA KAMERA</button>
+            <small style="color:#777;margin-top:14px;font-size:11px;line-height:1.6">SPASI=Foto | M=Lensa | C=Kamera | P=Gambar | S=Simpan | Q=Keluar</small>
+        </div>
+
+        <div id="gallery">
+            <div id="galHead">
+                <h2>🖼️ Galeri Kamu</h2>
+                <p id="galInfo" style="color:#888;font-size:12px;margin-top:4px">0 foto</p>
+                <button id="closeGal" style="width:100%;background:#ff4bd8;border:none;color:#fff;padding:12px;border-radius:999px;font-weight:900;margin-top:12px">✕ TUTUP</button>
+                <button id="clearGal" style="width:100%;background:#222;color:#fff;border:1px solid #444;padding:11px;border-radius:999px;font-weight:800;margin-top:8px">🗑️ HAPUS SEMUA</button>
+            </div>
+            <div id="galList"></div>
+            <div id="emptyGal" style="text-align:center;color:#777;padding:40px 10px;line-height:1.6">Belum ada foto bung 📸</div>
+        </div>
+
+        <div id="viewer">
+            <img id="viewImg" alt="preview foto">
+            <div class="vbtn">
+                <button id="viewDl" style="background:#58f2ff">⬇️ UNDUH</button>
+                <button id="viewDel" style="background:#ff3b30;color:#fff">🗑️ HAPUS</button>
+                <button id="viewClose" style="background:#fff">✕ TUTUP</button>
+            </div>
+        </div>
+
     </div>
 
-    <div id="start">
-      <img src="logo.jpg">
-      <h1>tamacamera.id<br><span>by Tama-ID</span></h1>
-      <p>
-        Kamera Gesture Retro.<br>
-        Bentuk <b>L 2 tangan</b> jadi bingkai, diemin 3 detik = foto.<br>
-        Foto masuk <b>Galeri</b>.
-      </p>
-      <button id="startBtn">📸 BUKA KAMERA</button>
-      <small style="color:#777;margin-top:14px;font-size:11px;line-height:1.6">SPASI=Foto | M=Lensa | C=Kamera | P=Gambar | S=Simpan | Q=Keluar</small>
-    </div>
+    <script type="module">
+        import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
-    <div id="gallery">
-      <div id="galHead">
-        <h2>🖼️ Galeri Kamu</h2>
-        <p id="galInfo" style="color:#888;font-size:12px;margin-top:4px">0 foto</p>
-        <button id="closeGal" style="width:100%;background:#ff4bd8;border:none;color:#fff;padding:12px;border-radius:999px;font-weight:900;margin-top:12px">✕ TUTUP</button>
-        <button id="clearGal" style="width:100%;background:#222;color:#fff;border:1px solid #444;padding:11px;border-radius:999px;font-weight:800;margin-top:8px">🗑️ HAPUS SEMUA</button>
-      </div>
-      <div id="galList"></div>
-      <div id="emptyGal" style="text-align:center;color:#777;padding:40px 10px;line-height:1.6">Belum ada foto bung 📸</div>
-    </div>
+        // ============================================================
+        // 1. AMBIL SEMUA ELEMEN DOM
+        // ============================================================
+        const video = document.getElementById('cam');
+        const canvas = document.getElementById('out');
+        const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
 
-    <div id="viewer">
-      <img id="viewImg">
-      <div class="vbtn">
-        <button id="viewDl" style="background:#58f2ff">⬇️ UNDUH</button>
-        <button id="viewDel" style="background:#ff3b30;color:#fff">🗑️ HAPUS</button>
-        <button id="viewClose" style="background:#fff">✕ TUTUP</button>
-      </div>
-    </div>
-  </div>
+        const hint = document.getElementById('hint');
+        const toastEl = document.getElementById('toast');
+        const centerEl = document.getElementById('center');
+        const countNum = document.getElementById('countNum');
+        const flash = document.getElementById('flash');
+        const lensName = document.getElementById('lensName');
 
-  <script type="module">
-    import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+        const hudMode = document.getElementById('hudMode');
+        const hudLensa = document.getElementById('hudLensa');
+        const hudFoto = document.getElementById('hudFoto');
+        const hudFps = document.getElementById('hudFps');
 
-    const video = document.getElementById('cam');
-    const canvas = document.getElementById('out');
-    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+        const lensRow = document.getElementById('lensRow');
+        const penRow = document.getElementById('penRow');
 
-    const hint = document.getElementById('hint');
-    const toastEl = document.getElementById('toast');
-    const portal = document.getElementById('portal');
-    const portalLabel = document.getElementById('portalLabel');
-    const centerEl = document.getElementById('center');
-    const countNum = document.getElementById('countNum');
-    const flash = document.getElementById('flash');
-    const lensName = document.getElementById('lensName');
+        // ============================================================
+        // 2. DATA LENSA + PENA
+        // ============================================================
+        const LENSA = [
+            "MONO",
+            "KONTRAS",
+            "FILM",
+            "GARIS",
+            "AMBANG",
+            "DITHER",
+            "NEGATIF"
+        ];
 
-    const LENSA = ["MONO", "KONTRAS", "FILM", "GARIS", "AMBANG", "DITHER", "NEGATIF"];
+        const PENA = [
+            "#FFFFFF",
+            "#00EBFF",
+            "#FF00C8",
+            "#FFB400",
+            "#00FF88",
+            "#FF0000"
+        ];
 
-    let idxLensa = 0;
-    let mode = "LENSA";
-    let quad = null;
-    let hilang = 99;
-    let mulaiDiam = null;
-    let mulaiGanti = null;
-    let facing = "user";
-    let kanvas = null;
-    let penaAkhir = null;
-    let penaHalus = null;
-    let menggambar = false;
-    let by = 0;
-    let bt = 0;
-    let goresan = 0;
-    let soundOn = false;
+        // ============================================================
+        // 3. STATE / VARIABEL UTAMA
+        // ============================================================
+        let idxLensa = 0;
+        let mode = "LENSA";
+        let quad = null;
+        let hilang = 99;
+        let mulaiDiam = null;
+        let mulaiGanti = null;
+        let facing = "user";
+        let kanvas = null;
+        let penaAkhir = null;
+        let penaHalus = null;
+        let menggambar = false;
+        let by = 0;
+        let bt = 0;
+        let goresan = 0;
+        let soundOn = false;
 
-    let PENA = ["#FFFFFF", "#00EBFF", "#FF00C8", "#FFB400", "#00FF88", "#FF0000"];
-    let idxPena = 1;
+        let idxPena = 1;
+        let landmarker = null;
+        let lastVideoTime = -1;
+        let frameCanvas = null;
+        let frameCtx = null;
+        let warpCanvas = null;
+        let viewIdx = -1;
 
-    let landmarker = null;
-    let lastVideoTime = -1;
-    let frameCanvas = null;
-    let frameCtx = null;
-    let warpCanvas = null;
-    let viewIdx = -1;
+        let fpsLast = performance.now();
+        let fpsCount = 0;
 
-    const lensRow = document.getElementById('lensRow');
-    const penRow = document.getElementById('penRow');
+        // ============================================================
+        // 4. BIKIN TOMBOL LENSA
+        // ============================================================
+        LENSA.forEach((namaLensa, i) => {
+            let b = document.createElement('button');
+            b.className = 'lens' + (i === 0 ? ' on' : '');
+            b.textContent = namaLensa;
 
-    LENSA.forEach((n, i) => {
-      let b = document.createElement('button');
-      b.className = 'lens' + (i == 0 ? ' on' : '');
-      b.textContent = n;
-      b.onclick = () => setLensa(i);
-      lensRow.appendChild(b);
-    });
+            b.onclick = () => {
+                setLensa(i);
+            };
 
-    function setLensa(i) {
-      idxLensa = i;
-      document.querySelectorAll('.lens').forEach((x, j) => x.classList.toggle('on', j == i));
-      lensName.textContent = "● " + LENSA[i];
-      portalLabel.textContent = "✨ " + LENSA[i];
-    }
+            lensRow.appendChild(b);
+        });
 
-    PENA.forEach((c, i) => {
-      let b = document.createElement('button');
-      b.className = 'pen' + (i == idxPena ? ' on' : '');
-      b.style.background = c;
-      b.onclick = () => {
-        idxPena = i;
-        document.querySelectorAll('.pen').forEach((x, j) => x.classList.toggle('on', j == i));
-      };
-      penRow.appendChild(b);
-    });
+        function setLensa(i) {
+            idxLensa = i;
 
-    // GALERI IndexedDB
-    const DB_NAME = 'TamaCameraDB';
-    const STORE_NAME = 'photos';
-    let fotoList = [];
+            document.querySelectorAll('.lens').forEach((el, j) => {
+                el.classList.toggle('on', j === i);
+            });
 
-    function openDB() {
-      return new Promise((res, rej) => {
-        let r = indexedDB.open(DB_NAME, 1);
-        r.onupgradeneeded = () => {
-          if (!r.result.objectStoreNames.contains(STORE_NAME)) {
-            r.result.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
-          }
+            lensName.textContent = "● " + LENSA[i];
+            hudLensa.textContent = "LENSA | " + LENSA[i];
+        }
+
+        // ============================================================
+        // 5. BIKIN TOMBOL PENA
+        // ============================================================
+        PENA.forEach((warna, i) => {
+            let b = document.createElement('button');
+            b.className = 'pen' + (i === idxPena ? ' on' : '');
+            b.style.background = warna;
+
+            b.onclick = () => {
+                idxPena = i;
+                document.querySelectorAll('.pen').forEach((el, j) => {
+                    el.classList.toggle('on', j === i);
+                });
+            };
+
+            penRow.appendChild(b);
+        });
+
+        // ============================================================
+        // 6. GALERI - INDEXEDDB
+        // ============================================================
+        const DB_NAME = 'TamaCameraDB';
+        const STORE_NAME = 'photos';
+        let fotoList = [];
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                let req = indexedDB.open(DB_NAME, 1);
+
+                req.onupgradeneeded = () => {
+                    if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+                        req.result.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+                    }
+                };
+
+                req.onsuccess = () => {
+                    resolve(req.result);
+                };
+
+                req.onerror = () => {
+                    reject(req.error);
+                };
+            });
+        }
+
+        function validPhoto(f) {
+            return f && typeof f.src === 'string' && f.src.startsWith('data:image/');
+        }
+
+        async function loadGaleri() {
+            try {
+                let db = await openDB();
+
+                let rows = await new Promise((resolve, reject) => {
+                    let tx = db.transaction(STORE_NAME, 'readonly');
+                    let q = tx.objectStore(STORE_NAME).getAll();
+
+                    q.onsuccess = () => {
+                        resolve(q.result || []);
+                    };
+
+                    q.onerror = () => {
+                        reject(q.error);
+                    };
+                });
+
+                fotoList = rows
+                    .filter(validPhoto)
+                    .sort((a, b) => (b.id || 0) - (a.id || 0))
+                    .slice(0, 30);
+
+                db.close();
+            } catch (e) {
+                fotoList = [];
+            }
+
+            renderGaleri();
+        }
+
+        async function saveGaleri() {
+            try {
+                let db = await openDB();
+                let tx = db.transaction(STORE_NAME, 'readwrite');
+                let store = tx.objectStore(STORE_NAME);
+
+                store.clear();
+
+                fotoList.slice(0, 30).reverse().forEach((f) => {
+                    store.add(f);
+                });
+
+                await new Promise((resolve, reject) => {
+                    tx.oncomplete = resolve;
+                    tx.onerror = () => reject(tx.error);
+                });
+
+                db.close();
+            } catch (e) {
+                showToast('Penyimpanan gagal');
+            }
+        }
+
+        // ============================================================
+        // 7. TOAST + SUARA SHUTTER
+        // ============================================================
+        function showToast(teks) {
+            toastEl.textContent = teks;
+            toastEl.style.display = 'block';
+
+            clearTimeout(showToast.timer);
+
+            showToast.timer = setTimeout(() => {
+                toastEl.style.display = 'none';
+            }, 2300);
+        }
+
+        function playShutter() {
+            if (!soundOn) {
+                return;
+            }
+
+            try {
+                let audio = new (window.AudioContext || window.webkitAudioContext)();
+                let osc = audio.createOscillator();
+                let gain = audio.createGain();
+
+                osc.type = 'square';
+                osc.frequency.value = 2200;
+
+                gain.gain.setValueAtTime(0.12, audio.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.08);
+
+                osc.connect(gain);
+                gain.connect(audio.destination);
+
+                osc.start();
+                osc.stop(audio.currentTime + 0.08);
+            } catch (e) {
+                // abaikan kalau audio gagal
+            }
+        }
+
+        // ============================================================
+        // 8. RENDER GALERI
+        // ============================================================
+        function renderGaleri() {
+            document.getElementById('galInfo').textContent = fotoList.length + " foto tersimpan di perangkat ini";
+            hudFoto.textContent = "FOTO " + fotoList.length;
+
+            let list = document.getElementById('galList');
+            let empty = document.getElementById('emptyGal');
+
+            list.replaceChildren();
+
+            let thumb = document.getElementById('galThumb');
+
+            if (fotoList[0]) {
+                thumb.innerHTML = `<img src="${fotoList[0].src}">`;
+            } else {
+                thumb.innerHTML = `<span style="font-size:18px">🖼️</span>`;
+            }
+
+            if (!fotoList.length) {
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+
+            fotoList.forEach((f, i) => {
+                let item = document.createElement('article');
+                item.className = 'galItem';
+
+                let img = document.createElement('img');
+                img.src = f.src;
+                img.loading = 'lazy';
+                img.onclick = () => {
+                    window.__view(i);
+                };
+
+                let meta = document.createElement('div');
+                meta.className = 'meta';
+                meta.innerHTML = `<b>${f.lensa} • ${f.w}x${f.h}</b><span>${f.tgl}</span>`;
+
+                let btns = document.createElement('div');
+                btns.className = 'galBtns';
+
+                let dl = document.createElement('button');
+                dl.className = 'dl';
+                dl.textContent = '⬇️ Unduh';
+                dl.onclick = () => {
+                    window.__dl(i);
+                };
+
+                let del = document.createElement('button');
+                del.className = 'del';
+                del.textContent = '🗑️';
+                del.onclick = () => {
+                    window.__del(i);
+                };
+
+                btns.append(dl, del);
+                meta.append(btns);
+                item.append(img, meta);
+                list.append(item);
+            });
+        }
+
+        window.__view = (i) => {
+            if (!fotoList[i]) {
+                return;
+            }
+
+            viewIdx = i;
+            document.getElementById('viewImg').src = fotoList[i].src;
+            document.getElementById('viewer').style.display = 'flex';
         };
-        r.onsuccess = () => res(r.result);
-        r.onerror = () => rej(r.error);
-      });
-    }
 
-    function validPhoto(f) {
-      return f && typeof f.src === 'string' && f.src.startsWith('data:image/');
-    }
+        window.__dl = (i) => {
+            let f = fotoList[i];
 
-    async function loadGaleri() {
-      try {
-        let db = await openDB();
-        let rows = await new Promise((res, rej) => {
-          let tx = db.transaction(STORE_NAME, 'readonly');
-          let q = tx.objectStore(STORE_NAME).getAll();
-          q.onsuccess = () => res(q.result || []);
-          q.onerror = () => rej(q.error);
-        });
-        fotoList = rows.filter(validPhoto).sort((a, b) => (b.id || 0) - (a.id || 0)).slice(0, 30);
-        db.close();
-      } catch (e) {
-        fotoList = [];
-      }
-      renderGaleri();
-    }
-
-    async function saveGaleri() {
-      try {
-        let db = await openDB();
-        let tx = db.transaction(STORE_NAME, 'readwrite');
-        let s = tx.objectStore(STORE_NAME);
-        s.clear();
-        fotoList.slice(0, 30).reverse().forEach(f => s.add(f));
-        await new Promise((res, rej) => {
-          tx.oncomplete = res;
-          tx.onerror = () => rej(tx.error);
-        });
-        db.close();
-      } catch (e) {
-        showToast('Penyimpanan gagal');
-      }
-    }
-
-    function showToast(t) {
-      toastEl.textContent = t;
-      toastEl.style.display = 'block';
-      clearTimeout(showToast.timer);
-      showToast.timer = setTimeout(() => toastEl.style.display = 'none', 2300);
-    }
-
-    function playShutter() {
-      if (!soundOn) return;
-      try {
-        let a = new (window.AudioContext || window.webkitAudioContext)();
-        let o = a.createOscillator();
-        let g = a.createGain();
-        o.type = 'square';
-        o.frequency.value = 2200;
-        g.gain.setValueAtTime(.12, a.currentTime);
-        g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .08);
-        o.connect(g);
-        g.connect(a.destination);
-        o.start();
-        o.stop(a.currentTime + .08);
-      } catch (e) {}
-    }
-
-    function renderGaleri() {
-      document.getElementById('galInfo').textContent = fotoList.length + " foto tersimpan di perangkat ini";
-
-      let list = document.getElementById('galList');
-      let empty = document.getElementById('emptyGal');
-      list.replaceChildren();
-
-      let thumb = document.getElementById('galThumb');
-      thumb.innerHTML = fotoList[0] ? `<img src="${fotoList[0].src}">` : `<span style="font-size:18px">🖼️</span>`;
-
-      if (!fotoList.length) {
-        empty.style.display = 'block';
-        return;
-      }
-
-      empty.style.display = 'none';
-
-      fotoList.forEach((f, i) => {
-        let item = document.createElement('article');
-        item.className = 'galItem';
-
-        let img = document.createElement('img');
-        img.src = f.src;
-        img.loading = 'lazy';
-        img.onclick = () => window.__view(i);
-
-        let meta = document.createElement('div');
-        meta.className = 'meta';
-        meta.innerHTML = `<b>${f.lensa} • ${f.w}x${f.h}</b><span>${f.tgl}</span>`;
-
-        let btns = document.createElement('div');
-        btns.className = 'galBtns';
-
-        let dl = document.createElement('button');
-        dl.className = 'dl';
-        dl.textContent = '⬇️ Unduh';
-        dl.onclick = () => window.__dl(i);
-
-        let del = document.createElement('button');
-        del.className = 'del';
-        del.textContent = '🗑️';
-        del.onclick = () => window.__del(i);
-
-        btns.append(dl, del);
-        meta.append(btns);
-        item.append(img, meta);
-        list.append(item);
-      });
-    }
-
-    window.__view = (i) => {
-      if (!fotoList[i]) return;
-      viewIdx = i;
-      document.getElementById('viewImg').src = fotoList[i].src;
-      document.getElementById('viewer').style.display = 'flex';
-    };
-
-    window.__dl = (i) => {
-      let f = fotoList[i];
-      if (!validPhoto(f)) return;
-      let a = document.createElement('a');
-      a.download = f.nama;
-      a.href = f.src;
-      a.click();
-      showToast('⬇️ Download dimulai');
-    };
-
-    window.__del = (i) => {
-      if (confirm('Hapus foto ini?')) {
-        fotoList.splice(i, 1);
-        saveGaleri();
-        renderGaleri();
-        showToast('🗑️ Foto dihapus');
-      }
-    };
-
-    document.getElementById('viewClose').onclick = () => document.getElementById('viewer').style.display = 'none';
-
-    document.getElementById('viewDl').onclick = () => {
-      if (viewIdx >= 0) window.__dl(viewIdx);
-    };
-
-    document.getElementById('viewDel').onclick = () => {
-      if (viewIdx >= 0) {
-        window.__del(viewIdx);
-        document.getElementById('viewer').style.display = 'none';
-      }
-    };
-
-    document.getElementById('clearGal').onclick = () => {
-      if (confirm('Hapus SEMUA foto?')) {
-        fotoList = [];
-        saveGaleri();
-        renderGaleri();
-        showToast('Galeri dibersihkan');
-      }
-    };
-
-    loadGaleri();
-
-    function dist(a, b) {
-      return Math.hypot(a.x - b.x, a.y - b.y);
-    }
-
-    function jariTerbuka(h) {
-      let w = h[0];
-      let ref = h[17];
-      let out = [dist(h[4], ref) > dist(h[2], ref) * 1.15];
-      [[8, 6], [12, 10], [16, 14], [20, 18]].forEach(([t, p]) => out.push(dist(h[t], w) > dist(h[p], w) * 1.12));
-      return out;
-    }
-
-    const isL = f => f[0] && f[1] && !f[2] && !f[3] && !f[4];
-    const isTunjuk = f => f[1] && !f[2] && !f[3] && !f[4];
-    const isTunjukKetat = f => isTunjuk(f) && !f[0];
-    const isPeace = f => f[1] && f[2] && !f[3] && !f[4];
-    const isKepal = f => !f.some(x => x);
-    const isTelapak = f => f.every(x => x);
-
-    function urutkanQuad(t) {
-      let p = t.map(p => ({ x: p[0], y: p[1] }));
-      let cx = p.reduce((a, b) => a + b.x, 0) / 4;
-      let cy = p.reduce((a, b) => a + b.y, 0) / 4;
-      p.sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
-      let mi = 0;
-      p.forEach((pt, i) => {
-        if (pt.x + pt.y < p[mi].x + p[mi].y) mi = i;
-      });
-      return [...p.slice(mi), ...p.slice(0, mi)];
-    }
-
-    function cocokkan(qb, ql) {
-      if (!ql) return qb;
-      let best = 0;
-      let ms = null;
-      for (let r = 0; r < 4; r++) {
-        let s = 0;
-        for (let i = 0; i < 4; i++) {
-          let a = qb[(i + r) % 4];
-          s += (a.x - ql[i].x) ** 2 + (a.y - ql[i].y) ** 2;
-        }
-        if (ms == null || s < ms) {
-          ms = s;
-          best = r;
-        }
-      }
-      return qb.map((_, i) => qb[(i + best) % 4]);
-    }
-
-    function getPerspective(src, dst) {
-      let A = [];
-      let b = [];
-      for (let i = 0; i < 4; i++) {
-        let x = src[i].x;
-        let y = src[i].y;
-        let u = dst[i].x;
-        let v = dst[i].y;
-        A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]);
-        b.push(u);
-        A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
-        b.push(v);
-      }
-      let n = 8;
-      let M = A.map((r, i) => [...r, b[i]]);
-      for (let c = 0; c < n; c++) {
-        let piv = c;
-        for (let r = c; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
-        [M[c], M[piv]] = [M[piv], M[c]];
-        let d = M[c][c] || 1e-9;
-        for (let r = 0; r < n; r++) {
-          if (r == c) continue;
-          let f = M[r][c] / d;
-          for (let cc = c; cc <= n; cc++) M[r][cc] -= f * M[c][cc];
-        }
-      }
-      let h = M.map((row, i) => row[n] / (M[i][i] || 1e-9));
-      h.push(1);
-      return h;
-    }
-
-    function warpPerspective(srcCanvas, q, W, H) {
-      if (!warpCanvas) warpCanvas = document.createElement('canvas');
-      let out = warpCanvas;
-      if (out.width !== W) out.width = W;
-      if (out.height !== H) out.height = H;
-      let octx = out.getContext('2d');
-      let sctx = srcCanvas.getContext('2d');
-      let srcImg;
-      try {
-        srcImg = sctx.getImageData(0, 0, srcCanvas.width, srcCanvas.height);
-      } catch (e) {
-        return out;
-      }
-      let outImg = octx.createImageData(W, H);
-      let od = outImg.data;
-      let sd = srcImg.data;
-      let sw = srcCanvas.width;
-      let sh = srcCanvas.height;
-      let dst = [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }];
-      let h = getPerspective(dst, q);
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
-          let den = h[6] * x + h[7] * y + 1;
-          let sx = (h[0] * x + h[1] * y + h[2]) / den;
-          let sy = (h[3] * x + h[4] * y + h[5]) / den;
-          let oi = (y * W + x) * 4;
-          if (sx < 0 || sy < 0 || sx >= sw - 1 || sy >= sh - 1) {
-            od[oi + 3] = 0;
-            continue;
-          }
-          let x0 = Math.floor(sx);
-          let y0 = Math.floor(sy);
-          let fx = sx - x0;
-          let fy = sy - y0;
-          for (let ch = 0; ch < 4; ch++) {
-            let a = sd[(y0 * sw + x0) * 4 + ch];
-            let b2 = sd[(y0 * sw + Math.min(sw - 1, x0 + 1)) * 4 + ch];
-            let c = sd[(Math.min(sh - 1, y0 + 1) * sw + x0) * 4 + ch];
-            let d2 = sd[(Math.min(sh - 1, y0 + 1) * sw + Math.min(sw - 1, x0 + 1)) * 4 + ch];
-            od[oi + ch] = a * (1 - fx) * (1 - fy) + b2 * fx * (1 - fy) + c * (1 - fx) * fy + d2 * fx * fy;
-          }
-        }
-      }
-      octx.putImageData(outImg, 0, 0);
-      return out;
-    }
-
-    function applyLens(imgData, name) {
-      let d = imgData.data;
-      let w = imgData.width;
-      let h = imgData.height;
-      let out = new Uint8ClampedArray(d.length);
-      const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
-      let rnd = 1234;
-      function rand() {
-        rnd = (rnd * 9301 + 49297) % 233280;
-        return rnd / 233280;
-      }
-      for (let i = 0; i < d.length / 4; i++) {
-        let j = i * 4;
-        let g = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
-        let v = g;
-        if (name === "KONTRAS") v = Math.max(0, Math.min(255, Math.pow(g / 255, 1.6) * 300 - 22));
-        if (name === "FILM") {
-          v = g + (rand() - .5) * 18;
-          v = Math.max(0, Math.min(255, v * .92 + 10));
-        }
-        if (name === "GARIS") {
-          let x = i % w;
-          let y = (i / w) | 0;
-          let gx = 0;
-          let gy = 0;
-          if (x > 0 && x < w - 1 && y > 0 && y < h - 1) {
-            gx = (0.299 * d[j + 4] + 0.587 * d[j + 5] + 0.114 * d[j + 6]) - (0.299 * d[j - 4] + 0.587 * d[j - 3] + 0.114 * d[j - 2]);
-            gy = (0.299 * d[j + w * 4] + 0.587 * d[j + w * 4 + 1] + 0.114 * d[j + w * 4 + 2]) - (0.299 * d[j - w * 4] + 0.587 * d[j - w * 4 + 1] + 0.114 * d[j - w * 4 + 2]);
-          }
-          v = Math.min(255, g * .14 + Math.min(255, Math.abs(gx) + Math.abs(gy)));
-        }
-        if (name === "AMBANG") v = g > 128 ? 255 : 0;
-        if (name === "DITHER") {
-          let x = i % w;
-          let y = (i / w) | 0;
-          v = g > BAYER[(y % 8) * 8 + (x % 8)] * 255 / 64 ? 255 : 0;
-        }
-        if (name === "NEGATIF") v = 255 - g;
-        out[j] = out[j + 1] = out[j + 2] = v;
-        out[j + 3] = 255;
-      }
-      return new ImageData(out, w, h);
-    }
-
-    async function startCam() {
-      if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
-      let stream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: facing },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-            frameRate: { ideal: 30 }
-          },
-          audio: false
-        });
-      } catch (e) {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
-      }
-      video.srcObject = stream;
-      await video.play();
-      canvas.width = video.videoWidth || 1280;
-      canvas.height = video.videoHeight || 720;
-      kanvas = document.createElement('canvas');
-      kanvas.width = canvas.width;
-      kanvas.height = canvas.height;
-      if (!frameCanvas) frameCanvas = document.createElement('canvas');
-      frameCanvas.width = canvas.width;
-      frameCanvas.height = canvas.height;
-      frameCtx = frameCanvas.getContext('2d', { alpha: false });
-    }
-
-    async function init() {
-      try {
-        let vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-        landmarker = await HandLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-            delegate: "GPU"
-          },
-          runningMode: "VIDEO",
-          numHands: 2,
-          minHandDetectionConfidence: .5,
-          minTrackingConfidence: .5
-        });
-        document.getElementById('start').style.display = 'none';
-        await startCam();
-        setTimeout(() => hint.classList.add('hide'), 4000);
-        requestAnimationFrame(loop);
-      } catch (e) {
-        showToast('Kamera gagal: ' + (e.message || e));
-      }
-    }
-
-    document.getElementById('startBtn').onclick = init;
-
-    document.getElementById('flipBtn').onclick = async () => {
-      facing = facing === "user" ? "environment" : "user";
-      try {
-        await startCam();
-        showToast(facing === "user" ? 'Kamera depan' : 'Kamera belakang');
-      } catch (e) {
-        facing = facing === "user" ? "environment" : "user";
-      }
-    };
-
-    document.getElementById('soundBtn').onclick = (e) => {
-      soundOn = !soundOn;
-      e.target.textContent = soundOn ? "🔊 On" : "🔇 Off";
-      e.target.classList.toggle('on', soundOn);
-    };
-
-    document.getElementById('modeBtn').onclick = () => toggleMode();
-
-    function toggleMode() {
-      mode = mode === "LENSA" ? "GAMBAR" : "LENSA";
-      mulaiDiam = mulaiGanti = quad = null;
-      document.getElementById('modeBtn').textContent = mode === "LENSA" ? "✏️ Gambar" : "📷 Lensa";
-      penRow.style.display = mode === "GAMBAR" ? "flex" : "none";
-      portal.style.display = 'none';
-      centerEl.style.display = 'none';
-    }
-
-    document.getElementById('galThumb').onclick = () => {
-      renderGaleri();
-      document.getElementById('gallery').style.display = 'block';
-    };
-
-    document.getElementById('closeGal').onclick = () => document.getElementById('gallery').style.display = 'none';
-
-    document.getElementById('shutter').onclick = () => simpan(canvas, "MANUAL");
-
-    document.getElementById('clearBtn').onclick = () => {
-      if (kanvas) {
-        kanvas.getContext('2d').clearRect(0, 0, kanvas.width, kanvas.height);
-        goresan = 0;
-        showToast('🧹 Gambar dihapus');
-      }
-    };
-
-    document.getElementById('saveBtn').onclick = () => {
-      if (mode === "GAMBAR" && kanvas) {
-        let sc = document.createElement('canvas');
-        sc.width = canvas.width;
-        sc.height = canvas.height;
-        let sctx = sc.getContext('2d');
-        sctx.drawImage(video, 0, 0, sc.width, sc.height);
-        sctx.drawImage(kanvas, 0, 0);
-        simpan(sc, "GAMBAR");
-      } else {
-        simpan(canvas, "MANUAL");
-      }
-    };
-
-    function simpan(cnv, tag) {
-      flash.classList.add('on');
-      setTimeout(() => flash.classList.remove('on'), 180);
-      playShutter();
-      if (navigator.vibrate) navigator.vibrate(25);
-
-      let small = document.createElement('canvas');
-      let scale = Math.min(1, 1280 / Math.max(cnv.width, cnv.height));
-      small.width = Math.round(cnv.width * scale);
-      small.height = Math.round(cnv.height * scale);
-      small.getContext('2d').drawImage(cnv, 0, 0, small.width, small.height);
-
-      // efek lensa hanya pas jepret, biar preview enteng dan jernih
-      if (tag !== "GAMBAR" && tag !== "MANUAL" || true) {
-        try {
-          let sctx = small.getContext('2d');
-          let id = sctx.getImageData(0, 0, small.width, small.height);
-          let out = applyLens(id, LENSA[idxLensa]);
-          sctx.putImageData(out, 0, 0);
-        } catch (e) {}
-      }
-
-      let src = small.toDataURL('image/jpeg', .92);
-      let nama = tag + "_" + new Date().toISOString().replace(/[:.]/g, '-') + ".jpg";
-
-      fotoList.unshift({
-        src,
-        nama,
-        lensa: tag === "MANUAL" ? LENSA[idxLensa] : tag,
-        w: cnv.width,
-        h: cnv.height,
-        tgl: new Date().toLocaleString('id-ID')
-      });
-
-      if (fotoList.length > 30) fotoList.pop();
-      saveGaleri();
-      renderGaleri();
-      showToast('✅ Tersimpan di Galeri • ' + fotoList.length + ' foto');
-    }
-
-    function drawHand(c, lm, color) {
-      const CONN = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
-      c.strokeStyle = color;
-      c.lineWidth = 2;
-      c.beginPath();
-      CONN.forEach(([a, b]) => {
-        c.moveTo(lm[a].x * canvas.width, lm[a].y * canvas.height);
-        c.lineTo(lm[b].x * canvas.width, lm[b].y * canvas.height);
-      });
-      c.stroke();
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if (document.getElementById('start').style.display !== 'none') return;
-      let k = e.key.toLowerCase();
-      if (k === ' ') {
-        e.preventDefault();
-        simpan(canvas, "MANUAL");
-      }
-      if (k === 'm') setLensa((idxLensa + 1) % LENSA.length);
-      if (k === 'c') document.getElementById('flipBtn').click();
-      if (k === 'p') toggleMode();
-      if (k === 's') document.getElementById('saveBtn').click();
-      if (k === 'q') location.reload();
-    });
-
-    async function loop() {
-      if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
-        lastVideoTime = video.currentTime;
-        let W = canvas.width;
-        let H = canvas.height;
-        let now = Date.now() / 1000;
-
-        // ================= KAMERA JERNIH + MIRROR =================
-        // Mirror: angkat kiri = di layar kiri, kayak IG / TikTok
-        // Kita gambar video dengan dibalik horizontal
-        ctx.save();
-        ctx.translate(W, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(video, 0, 0, W, H);
-        ctx.restore();
-
-        let res = landmarker.detectForVideo(video, performance.now());
-        let hands = res.landmarks || [];
-
-        // Karena preview di-mirror, koordinat tangan juga harus di-mirror
-        // biar portal L nya nempel pas di tangan lu
-        let info = hands.map(h => {
-          let f = jariTerbuka(h);
-          return {
-            h,
-            f,
-            px: h.map(l => ({ x: (1 - l.x) * W, y: l.y * H }))
-          };
-        });
-
-        if (mode === "LENSA") {
-          let sudut = [];
-          info.forEach(({ f, px }) => {
-            if (isL(f)) {
-              sudut.push([px[4].x, px[4].y]);
-              sudut.push([px[8].x, px[8].y]);
-            }
-          });
-
-          let mentah = sudut.length >= 4 ? cocokkan(urutkanQuad(sudut.slice(0, 4)), quad) : null;
-          let geser = 0;
-
-          if (mentah) {
-            if (!quad) {
-              quad = mentah;
-            } else {
-              geser = Math.max(...mentah.map((p, i) => Math.hypot(p.x - quad[i].x, p.y - quad[i].y)));
-              quad = quad.map((q, i) => ({ x: q.x + 0.4 * (mentah[i].x - q.x), y: q.y + 0.4 * (mentah[i].y - q.y) }));
-            }
-            hilang = 0;
-          } else {
-            hilang++;
-          }
-
-          let aktif = hilang < 6 && quad;
-
-          if (aktif) {
-            let q = quad;
-            let diag = (Math.hypot(q[2].x - q[0].x, q[2].y - q[0].y) + Math.hypot(q[3].x - q[1].x, q[3].y - q[1].y)) / 2;
-
-            if (diag < 120) {
-              portal.style.display = 'none';
-              portal.classList.remove('siap');
-              centerEl.style.display = 'none';
-              mulaiDiam = null;
-            } else {
-              let minX = Math.min(...q.map(p => p.x));
-              let minY = Math.min(...q.map(p => p.y));
-              let maxX = Math.max(...q.map(p => p.x));
-              let maxY = Math.max(...q.map(p => p.y));
-
-              portal.style.display = 'block';
-              portal.style.left = minX + 'px';
-              portal.style.top = minY + 'px';
-              portal.style.width = (maxX - minX) + 'px';
-              portal.style.height = (maxY - minY) + 'px';
-
-              if (geser > 9 || !mulaiDiam) mulaiDiam = now;
-              let sisa = 3 - (now - mulaiDiam);
-
-              if (sisa <= 0) {
-                let bw = Math.max(120, Math.min(640, Math.hypot(q[1].x - q[0].x, q[1].y - q[0].y) | 0));
-                let bh = Math.max(120, Math.min(640, Math.hypot(q[3].x - q[0].x, q[3].y - q[0].y) | 0));
-                frameCtx.drawImage(canvas, 0, 0);
-                let warped = warpPerspective(frameCanvas, q, bw, bh);
-                let wctx = warped.getContext('2d');
-                let id = wctx.getImageData(0, 0, bw, bh);
-                let out = applyLens(id, LENSA[idxLensa]);
-                wctx.putImageData(out, 0, 0);
-                let saveC = document.createElement('canvas');
-                saveC.width = bw;
-                saveC.height = bh;
-                saveC.getContext('2d').drawImage(warped, 0, 0);
-                simpan(saveC, LENSA[idxLensa]);
-                mulaiDiam = null;
-                hilang = 99;
-                quad = null;
-                portal.style.display = 'none';
-                portal.classList.remove('siap');
-                centerEl.style.display = 'none';
-              } else if (sisa < 2.75) {
-                portal.classList.add('siap');
-                centerEl.style.display = 'block';
-                countNum.textContent = Math.ceil(sisa);
-              } else {
-                portal.classList.remove('siap');
-                centerEl.style.display = 'none';
-              }
-            }
-          } else {
-            portal.style.display = 'none';
-            portal.classList.remove('siap');
-            centerEl.style.display = 'none';
-            mulaiDiam = null;
-            if (hilang > 20) quad = null;
-          }
-
-          let pemicu = null;
-          info.forEach(({ f, px }) => {
-            if (isTunjukKetat(f) && !pemicu) pemicu = px[8];
-          });
-
-          if (pemicu && !aktif) {
-            if (!mulaiGanti) mulaiGanti = now;
-            if (now - mulaiGanti >= 2) {
-              toggleMode();
-              mulaiGanti = quad = null;
-              hint.textContent = "TUNJUK = GAMBAR • KEPAL = HAPUS • TELAPAK 2 DETIK = BALIK";
-              hint.classList.remove('hide');
-            }
-          } else {
-            mulaiGanti = null;
-          }
-
-          info.forEach(({ h, f }) => drawHand(ctx, h, isL(f) ? '#FF00C8' : 'rgba(255,255,255,.5)'));
-        } else {
-          // Mode gambar: kamera tetep jernih, gak ada lapisan hitam gelap lagi
-          let keluar = null;
-          info.forEach(({ f, px }) => {
-            if (isTelapak(f) && !keluar) keluar = px[9];
-          });
-
-          if (keluar) {
-            if (!mulaiGanti) mulaiGanti = now;
-            if (now - mulaiGanti >= 2) {
-              toggleMode();
-              mulaiGanti = quad = null;
-              hilang = 99;
-              hint.textContent = "Bentuk L 2 tangan, satukan, lalu tarik";
-            }
-          } else {
-            mulaiGanti = null;
-
-            let hapus = false;
-            let gambarOk = false;
-            let ujung = null;
-
-            if (info.length) {
-              let { f, px } = info[0];
-              ujung = px[8];
-              if (isKepal(f)) hapus = true;
-              else if (isTunjuk(f)) gambarOk = true;
+            if (!validPhoto(f)) {
+                return;
             }
 
-            if (hapus) {
-              kanvas.getContext('2d').clearRect(0, 0, W, H);
-              goresan = 0;
-              menggambar = false;
-              penaAkhir = penaHalus = null;
-              by = bt = 0;
-            } else {
-              if (gambarOk) {
-                by++;
-                bt = 0;
-              } else {
-                bt++;
-                by = 0;
-              }
+            let a = document.createElement('a');
+            a.download = f.nama;
+            a.href = f.src;
+            a.click();
 
-              if (!menggambar && by >= 2) {
-                menggambar = true;
-              } else if (menggambar && bt >= 4) {
-                menggambar = false;
-                penaAkhir = penaHalus = null;
-              }
+            showToast('⬇️ Download dimulai');
+        };
 
-              if (menggambar && gambarOk && ujung) {
-                let p = { x: ujung.x, y: ujung.y };
-                penaHalus = !penaHalus ? p : ({ x: penaHalus.x + 0.5 * (p.x - penaHalus.x), y: penaHalus.y + 0.5 * (p.y - penaHalus.y) });
-                let titik = { x: Math.round(penaHalus.x), y: Math.round(penaHalus.y) };
+        window.__del = (i) => {
+            if (confirm('Hapus foto ini?')) {
+                fotoList.splice(i, 1);
+                saveGaleri();
+                renderGaleri();
+                showToast('🗑️ Foto dihapus');
+            }
+        };
 
-                if (penaAkhir) {
-                  let d = Math.abs(titik.x - penaAkhir.x) + Math.abs(titik.y - penaAkhir.y);
-                  if (d < 160) {
-                    let kctx = kanvas.getContext('2d');
-                    kctx.strokeStyle = PENA[idxPena];
-                    kctx.lineWidth = 6;
-                    kctx.lineCap = 'round';
-                    kctx.beginPath();
-                    kctx.moveTo(penaAkhir.x, penaAkhir.y);
-                    kctx.lineTo(titik.x, titik.y);
-                    kctx.stroke();
-                    goresan++;
-                  }
+        document.getElementById('viewClose').onclick = () => {
+            document.getElementById('viewer').style.display = 'none';
+        };
+
+        document.getElementById('viewDl').onclick = () => {
+            if (viewIdx >= 0) {
+                window.__dl(viewIdx);
+            }
+        };
+
+        document.getElementById('viewDel').onclick = () => {
+            if (viewIdx >= 0) {
+                window.__del(viewIdx);
+                document.getElementById('viewer').style.display = 'none';
+            }
+        };
+
+        document.getElementById('clearGal').onclick = () => {
+            if (confirm('Hapus SEMUA foto?')) {
+                fotoList = [];
+                saveGaleri();
+                renderGaleri();
+                showToast('Galeri dibersihkan');
+            }
+        };
+
+        loadGaleri();
+
+        // ============================================================
+        // 9. LOGIKA JARI - DETEKSI GESTURE
+        // ============================================================
+        function dist(a, b) {
+            return Math.hypot(a.x - b.x, a.y - b.y);
+        }
+
+        function jariTerbuka(h) {
+            let pergelangan = h[0];
+            let ref = h[17];
+
+            let out = [];
+            out.push(dist(h[4], ref) > dist(h[2], ref) * 1.15);
+
+            let pasangan = [
+                [8, 6],
+                [12, 10],
+                [16, 14],
+                [20, 18]
+            ];
+
+            pasangan.forEach(([ujung, tengah]) => {
+                out.push(dist(h[ujung], pergelangan) > dist(h[tengah], pergelangan) * 1.12);
+            });
+
+            return out;
+        }
+
+        const isL = (f) => {
+            return f[0] && f[1] && !f[2] && !f[3] && !f[4];
+        };
+
+        const isTunjuk = (f) => {
+            return f[1] && !f[2] && !f[3] && !f[4];
+        };
+
+        const isTunjukKetat = (f) => {
+            return isTunjuk(f) && !f[0];
+        };
+
+        const isPeace = (f) => {
+            return f[1] && f[2] && !f[3] && !f[4];
+        };
+
+        const isKepal = (f) => {
+            return !f.some((x) => x);
+        };
+
+        const isTelapak = (f) => {
+            return f.every((x) => x);
+        };
+
+        // ============================================================
+        // 10. LOGIKA QUAD - URUTKAN 4 TITIK PORTAL
+        // ============================================================
+        function urutkanQuad(titikList) {
+            let p = titikList.map((p) => {
+                return { x: p[0], y: p[1] };
+            });
+
+            let cx = p.reduce((a, b) => a + b.x, 0) / 4;
+            let cy = p.reduce((a, b) => a + b.y, 0) / 4;
+
+            p.sort((a, b) => {
+                return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx);
+            });
+
+            let mi = 0;
+
+            p.forEach((pt, i) => {
+                if (pt.x + pt.y < p[mi].x + p[mi].y) {
+                    mi = i;
+                }
+            });
+
+            return [...p.slice(mi), ...p.slice(0, mi)];
+        }
+
+        function cocokkan(qb, ql) {
+            if (!ql) {
+                return qb;
+            }
+
+            let best = 0;
+            let ms = null;
+
+            for (let r = 0; r < 4; r++) {
+                let s = 0;
+
+                for (let i = 0; i < 4; i++) {
+                    let a = qb[(i + r) % 4];
+                    s += (a.x - ql[i].x) ** 2 + (a.y - ql[i].y) ** 2;
                 }
 
-                penaAkhir = titik;
-                ctx.strokeStyle = PENA[idxPena];
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(titik.x, titik.y, 12, 0, 7);
-                ctx.stroke();
-              } else if (ujung) {
-                ctx.strokeStyle = '#888';
-                ctx.beginPath();
-                ctx.arc(ujung.x, ujung.y, 9, 0, 7);
-                ctx.stroke();
-              }
+                if (ms === null || s < ms) {
+                    ms = s;
+                    best = r;
+                }
             }
-          }
 
-          info.forEach(({ h }) => drawHand(ctx, h, 'rgba(255,255,255,.4)'));
-          ctx.drawImage(kanvas, 0, 0);
+            return qb.map((_, i) => qb[(i + best) % 4]);
         }
-      }
 
-      requestAnimationFrame(loop);
-    }
-  </script>
+        // ============================================================
+        // 11. PERSPEKTIF - BUAT WARP FOTO DARI PORTAL
+        // ============================================================
+        function getPerspective(src, dst) {
+            let A = [];
+            let b = [];
+
+            for (let i = 0; i < 4; i++) {
+                let x = src[i].x;
+                let y = src[i].y;
+                let u = dst[i].x;
+                let v = dst[i].y;
+
+                A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]);
+                b.push(u);
+
+                A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
+                b.push(v);
+            }
+
+            let n = 8;
+            let M = A.map((row, i) => [...row, b[i]]);
+
+            for (let c = 0; c < n; c++) {
+                let piv = c;
+
+                for (let r = c; r < n; r++) {
+                    if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) {
+                        piv = r;
+                    }
+                }
+
+                [M[c], M[piv]] = [M[piv], M[c]];
+
+                let d = M[c][c] || 1e-9;
+
+                for (let r = 0; r < n; r++) {
+                    if (r === c) {
+                        continue;
+                    }
+
+                    let f = M[r][c] / d;
+
+                    for (let cc = c; cc <= n; cc++) {
+                        M[r][cc] -= f * M[c][cc];
+                    }
+                }
+            }
+
+            let h = M.map((row, i) => row[n] / (M[i][i] || 1e-9));
+            h.push(1);
+
+            return h;
+        }
+
+        function warpPerspective(srcCanvas, q, W, H) {
+            if (!warpCanvas) {
+                warpCanvas = document.createElement('canvas');
+            }
+
+            let out = warpCanvas;
+
+            if (out.width !== W) {
+                out.width = W;
+            }
+
+            if (out.height !== H) {
+                out.height = H;
+            }
+
+            let octx = out.getContext('2d');
+            let sctx = srcCanvas.getContext('2d');
+
+            let srcImg;
+
+            try {
+                srcImg = sctx.getImageData(0, 0, srcCanvas.width, srcCanvas.height);
+            } catch (e) {
+                return out;
+            }
+
+            let outImg = octx.createImageData(W, H);
+            let od = outImg.data;
+            let sd = srcImg.data;
+            let sw = srcCanvas.width;
+            let sh = srcCanvas.height;
+
+            let dst = [
+                { x: 0, y: 0 },
+                { x: W, y: 0 },
+                { x: W, y: H },
+                { x: 0, y: H }
+            ];
+
+            let h = getPerspective(dst, q);
+
+            for (let y = 0; y < H; y++) {
+                for (let x = 0; x < W; x++) {
+                    let den = h[6] * x + h[7] * y + 1;
+                    let sx = (h[0] * x + h[1] * y + h[2]) / den;
+                    let sy = (h[3] * x + h[4] * y + h[5]) / den;
+                    let oi = (y * W + x) * 4;
+
+                    if (sx < 0 || sy < 0 || sx >= sw - 1 || sy >= sh - 1) {
+                        od[oi + 3] = 0;
+                        continue;
+                    }
+
+                    let x0 = Math.floor(sx);
+                    let y0 = Math.floor(sy);
+                    let fx = sx - x0;
+                    let fy = sy - y0;
+
+                    for (let ch = 0; ch < 4; ch++) {
+                        let a = sd[(y0 * sw + x0) * 4 + ch];
+                        let b2 = sd[(y0 * sw + Math.min(sw - 1, x0 + 1)) * 4 + ch];
+                        let c = sd[(Math.min(sh - 1, y0 + 1) * sw + x0) * 4 + ch];
+                        let d2 = sd[(Math.min(sh - 1, y0 + 1) * sw + Math.min(sw - 1, x0 + 1)) * 4 + ch];
+
+                        od[oi + ch] = a * (1 - fx) * (1 - fy) + b2 * fx * (1 - fy) + c * (1 - fx) * fy + d2 * fx * fy;
+                    }
+                }
+            }
+
+            octx.putImageData(outImg, 0, 0);
+
+            return out;
+        }
+
+        // ============================================================
+        // 12. FILTER LENSA
+        // ============================================================
+        function applyLens(imgData, name) {
+            let d = imgData.data;
+            let w = imgData.width;
+            let h = imgData.height;
+            let out = new Uint8ClampedArray(d.length);
+
+            const BAYER = [
+                0, 32, 8, 40, 2, 34, 10, 42,
+                48, 16, 56, 24, 50, 18, 58, 26,
+                12, 44, 4, 36, 14, 46, 6, 38,
+                60, 28, 52, 20, 62, 30, 54, 22,
+                3, 35, 11, 43, 1, 33, 9, 41,
+                51, 19, 59, 27, 49, 17, 57, 25,
+                15, 47, 7, 39, 13, 45, 5, 37,
+                63, 31, 55, 23, 61, 29, 53, 21
+            ];
+
+            let rnd = 1234;
+
+            function rand() {
+                rnd = (rnd * 9301 + 49297) % 233280;
+                return rnd / 233280;
+            }
+
+            for (let i = 0; i < d.length / 4; i++) {
+                let j = i * 4;
+                let g = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+                let v = g;
+
+                if (name === "KONTRAS") {
+                    v = Math.max(0, Math.min(255, Math.pow(g / 255, 1.6) * 300 - 22));
+                }
+
+                if (name === "FILM") {
+                    v = g + (rand() - 0.5) * 18;
+                    v = Math.max(0, Math.min(255, v * 0.92 + 10));
+                }
+
+                if (name === "GARIS") {
+                    let x = i % w;
+                    let y = (i / w) | 0;
+                    let gx = 0;
+                    let gy = 0;
+
+                    if (x > 0 && x < w - 1 && y > 0 && y < h - 1) {
+                        gx = (0.299 * d[j + 4] + 0.587 * d[j + 5] + 0.114 * d[j + 6]) - (0.299 * d[j - 4] + 0.587 * d[j - 3] + 0.114 * d[j - 2]);
+                        gy = (0.299 * d[j + w * 4] + 0.587 * d[j + w * 4 + 1] + 0.114 * d[j + w * 4 + 2]) - (0.299 * d[j - w * 4] + 0.587 * d[j - w * 4 + 1] + 0.114 * d[j - w * 4 + 2]);
+                    }
+
+                    v = Math.min(255, g * 0.14 + Math.min(255, Math.abs(gx) + Math.abs(gy)));
+                }
+
+                if (name === "AMBANG") {
+                    v = g > 128 ? 255 : 0;
+                }
+
+                if (name === "DITHER") {
+                    let x = i % w;
+                    let y = (i / w) | 0;
+                    v = g > BAYER[(y % 8) * 8 + (x % 8)] * 255 / 64 ? 255 : 0;
+                }
+
+                if (name === "NEGATIF") {
+                    v = 255 - g;
+                }
+
+                out[j] = v;
+                out[j + 1] = v;
+                out[j + 2] = v;
+                out[j + 3] = 255;
+            }
+
+            return new ImageData(out, w, h);
+        }
+
+        // ============================================================
+        // 13. PORTAL KAYAK DI VIDEO PYTHON
+        // Garis KUNING nyambung 4 ujung jari + titik CYAN
+        // Bukan kotak pojok, tapi garis yang nempel ke jari
+        // ============================================================
+        function drawPortal(q, siap) {
+            ctx.save();
+
+            // Lapisan tipis di dalam portal, biar keliatan beda
+            ctx.beginPath();
+            ctx.moveTo(q[0].x, q[0].y);
+            ctx.lineTo(q[1].x, q[1].y);
+            ctx.lineTo(q[2].x, q[2].y);
+            ctx.lineTo(q[3].x, q[3].y);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.fill();
+
+            // Garis kuning utama, nyambung 4 jari
+            ctx.strokeStyle = siap ? '#ff00c8' : '#ffe600';
+            ctx.lineWidth = siap ? 4 : 3;
+            ctx.shadowColor = siap ? '#ff00c8' : '#ffe600';
+            ctx.shadowBlur = 14;
+
+            ctx.beginPath();
+            ctx.moveTo(q[0].x, q[0].y);
+            ctx.lineTo(q[1].x, q[1].y);
+            ctx.lineTo(q[2].x, q[2].y);
+            ctx.lineTo(q[3].x, q[3].y);
+            ctx.closePath();
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+
+            // Titik cyan di tiap ujung jari
+            q.forEach((p) => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 9, 0, 7);
+                ctx.fillStyle = '#00eaff';
+                ctx.fill();
+
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#fff';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3.5, 0, 7);
+                ctx.fillStyle = '#fff';
+                ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        // ============================================================
+        // 14. GARIS TANGAN - SUDAH DI-MIRROR, PAKAI px
+        // Biar nempel pas di tangan, tidak acak-acak lagi
+        // ============================================================
+        function drawHand(px, color) {
+            const CONN = [
+                [0, 1], [1, 2], [2, 3], [3, 4],
+                [0, 5], [5, 6], [6, 7], [7, 8],
+                [5, 9], [9, 10], [10, 11], [11, 12],
+                [9, 13], [13, 14], [14, 15], [15, 16],
+                [13, 17], [17, 18], [18, 19], [19, 20],
+                [0, 17]
+            ];
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+
+            ctx.beginPath();
+
+            CONN.forEach(([a, b]) => {
+                ctx.moveTo(px[a].x, px[a].y);
+                ctx.lineTo(px[b].x, px[b].y);
+            });
+
+            ctx.stroke();
+
+            // Titik kecil di tiap sendi
+            px.forEach((p) => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2.5, 0, 7);
+                ctx.fillStyle = color;
+                ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        // ============================================================
+        // 15. START KAMERA - JERNIH, RESOLUSI TINGGI
+        // ============================================================
+        async function startCam() {
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach((t) => {
+                    t.stop();
+                });
+            }
+
+            let stream;
+
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: { ideal: facing },
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 },
+                        frameRate: { ideal: 30 }
+                    },
+                    audio: false
+                });
+            } catch (e) {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: facing },
+                    audio: false
+                });
+            }
+
+            video.srcObject = stream;
+            await video.play();
+
+            canvas.width = video.videoWidth || 1280;
+            canvas.height = video.videoHeight || 720;
+
+            kanvas = document.createElement('canvas');
+            kanvas.width = canvas.width;
+            kanvas.height = canvas.height;
+
+            if (!frameCanvas) {
+                frameCanvas = document.createElement('canvas');
+            }
+
+            frameCanvas.width = canvas.width;
+            frameCanvas.height = canvas.height;
+            frameCtx = frameCanvas.getContext('2d', { alpha: false });
+        }
+
+        async function init() {
+            try {
+                let vision = await FilesetResolver.forVisionTasks(
+                    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+                );
+
+                landmarker = await HandLandmarker.createFromOptions(vision, {
+                    baseOptions: {
+                        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                        delegate: "GPU"
+                    },
+                    runningMode: "VIDEO",
+                    numHands: 2,
+                    minHandDetectionConfidence: 0.5,
+                    minTrackingConfidence: 0.5
+                });
+
+                document.getElementById('start').style.display = 'none';
+
+                await startCam();
+
+                setTimeout(() => {
+                    hint.classList.add('hide');
+                }, 4000);
+
+                requestAnimationFrame(loop);
+            } catch (e) {
+                showToast('Kamera gagal: ' + (e.message || e));
+            }
+        }
+
+        document.getElementById('startBtn').onclick = init;
+
+        // ============================================================
+        // 16. TOMBOL - FLIP, SUARA, MODE, GALERI, DLL
+        // ============================================================
+        document.getElementById('flipBtn').onclick = async () => {
+            facing = facing === "user" ? "environment" : "user";
+
+            try {
+                await startCam();
+                showToast(facing === "user" ? 'Kamera depan' : 'Kamera belakang');
+            } catch (e) {
+                facing = facing === "user" ? "environment" : "user";
+            }
+        };
+
+        document.getElementById('soundBtn').onclick = (e) => {
+            soundOn = !soundOn;
+            e.target.textContent = soundOn ? "🔊 On" : "🔇 Off";
+            e.target.classList.toggle('on', soundOn);
+        };
+
+        document.getElementById('modeBtn').onclick = () => {
+            toggleMode();
+        };
+
+        function toggleMode() {
+            if (mode === "LENSA") {
+                mode = "GAMBAR";
+            } else {
+                mode = "LENSA";
+            }
+
+            mulaiDiam = null;
+            mulaiGanti = null;
+            quad = null;
+
+            if (mode === "LENSA") {
+                document.getElementById('modeBtn').textContent = "✏️ Gambar";
+            } else {
+                document.getElementById('modeBtn').textContent = "📷 Lensa";
+            }
+
+            if (mode === "GAMBAR") {
+                penRow.style.display = "flex";
+            } else {
+                penRow.style.display = "none";
+            }
+
+            centerEl.style.display = 'none';
+
+            if (mode === "LENSA") {
+                hudMode.textContent = "MODE LENSA";
+            } else {
+                hudMode.textContent = "MODE GAMBAR";
+            }
+        }
+
+        document.getElementById('galThumb').onclick = () => {
+            renderGaleri();
+            document.getElementById('gallery').style.display = 'block';
+        };
+
+        document.getElementById('closeGal').onclick = () => {
+            document.getElementById('gallery').style.display = 'none';
+        };
+
+        document.getElementById('shutter').onclick = () => {
+            simpan(canvas, "MANUAL");
+        };
+
+        document.getElementById('clearBtn').onclick = () => {
+            if (kanvas) {
+                kanvas.getContext('2d').clearRect(0, 0, kanvas.width, kanvas.height);
+                goresan = 0;
+                showToast('🧹 Gambar dihapus');
+            }
+        };
+
+        document.getElementById('saveBtn').onclick = () => {
+            if (mode === "GAMBAR" && kanvas) {
+                let sc = document.createElement('canvas');
+                sc.width = canvas.width;
+                sc.height = canvas.height;
+
+                let sctx = sc.getContext('2d');
+
+                sctx.save();
+                sctx.translate(sc.width, 0);
+                sctx.scale(-1, 1);
+                sctx.drawImage(video, 0, 0, sc.width, sc.height);
+                sctx.restore();
+
+                sctx.drawImage(kanvas, 0, 0);
+
+                simpan(sc, "GAMBAR");
+            } else {
+                simpan(canvas, "MANUAL");
+            }
+        };
+
+        // ============================================================
+        // 17. SIMPAN FOTO
+        // ============================================================
+        function simpan(cnv, tag) {
+            flash.classList.add('on');
+
+            setTimeout(() => {
+                flash.classList.remove('on');
+            }, 180);
+
+            playShutter();
+
+            if (navigator.vibrate) {
+                navigator.vibrate(25);
+            }
+
+            let small = document.createElement('canvas');
+            let scale = Math.min(1, 1280 / Math.max(cnv.width, cnv.height));
+
+            small.width = Math.round(cnv.width * scale);
+            small.height = Math.round(cnv.height * scale);
+            small.getContext('2d').drawImage(cnv, 0, 0, small.width, small.height);
+
+            try {
+                let sctx = small.getContext('2d');
+                let id = sctx.getImageData(0, 0, small.width, small.height);
+                let out = applyLens(id, LENSA[idxLensa]);
+                sctx.putImageData(out, 0, 0);
+            } catch (e) {
+                // abaikan kalau gagal filter
+            }
+
+            let src = small.toDataURL('image/jpeg', 0.92);
+            let nama = tag + "_" + new Date().toISOString().replace(/[:.]/g, '-') + ".jpg";
+
+            fotoList.unshift({
+                src: src,
+                nama: nama,
+                lensa: tag === "MANUAL" ? LENSA[idxLensa] : tag,
+                w: cnv.width,
+                h: cnv.height,
+                tgl: new Date().toLocaleString('id-ID')
+            });
+
+            if (fotoList.length > 30) {
+                fotoList.pop();
+            }
+
+            saveGaleri();
+            renderGaleri();
+            showToast('✅ Tersimpan di Galeri • ' + fotoList.length + ' foto');
+        }
+
+        // ============================================================
+        // 18. KEYBOARD SHORTCUT
+        // ============================================================
+        window.addEventListener('keydown', (e) => {
+            if (document.getElementById('start').style.display !== 'none') {
+                return;
+            }
+
+            let k = e.key.toLowerCase();
+
+            if (k === ' ') {
+                e.preventDefault();
+                simpan(canvas, "MANUAL");
+            }
+
+            if (k === 'm') {
+                setLensa((idxLensa + 1) % LENSA.length);
+            }
+
+            if (k === 'c') {
+                document.getElementById('flipBtn').click();
+            }
+
+            if (k === 'p') {
+                toggleMode();
+            }
+
+            if (k === 's') {
+                document.getElementById('saveBtn').click();
+            }
+
+            if (k === 'q') {
+                location.reload();
+            }
+        });
+
+        // ============================================================
+        // 19. LOOP UTAMA - KAMERA + PORTAL + GESTURE
+        // ============================================================
+        async function loop() {
+            if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+                lastVideoTime = video.currentTime;
+
+                let W = canvas.width;
+                let H = canvas.height;
+                let now = Date.now() / 1000;
+
+                // Hitung FPS
+                fpsCount++;
+                let tNow = performance.now();
+
+                if (tNow - fpsLast >= 1000) {
+                    hudFps.textContent = "FPS " + fpsCount;
+                    fpsCount = 0;
+                    fpsLast = tNow;
+                }
+
+                // KAMERA JERNIH + MIRROR
+                // Angkat kiri = di layar kiri, kayak IG / TikTok
+                ctx.save();
+                ctx.translate(W, 0);
+                ctx.scale(-1, 1);
+                ctx.drawImage(video, 0, 0, W, H);
+                ctx.restore();
+
+                // Deteksi tangan
+                let res = landmarker.detectForVideo(video, performance.now());
+                let hands = res.landmarks || [];
+
+                // Mirror koordinat tangan juga, biar nempel pas di video yang sudah di-mirror
+                let info = hands.map((h) => {
+                    let f = jariTerbuka(h);
+
+                    return {
+                        h: h,
+                        f: f,
+                        px: h.map((l) => {
+                            return {
+                                x: (1 - l.x) * W,
+                                y: l.y * H
+                            };
+                        })
+                    };
+                });
+
+                // --------------------------------------------------------
+                // MODE LENSA - PORTAL L
+                // --------------------------------------------------------
+                if (mode === "LENSA") {
+                    let sudut = [];
+
+                    info.forEach(({ f, px }) => {
+                        if (isL(f)) {
+                            sudut.push([px[4].x, px[4].y]);
+                            sudut.push([px[8].x, px[8].y]);
+                        }
+                    });
+
+                    let mentah = null;
+
+                    if (sudut.length >= 4) {
+                        mentah = cocokkan(urutkanQuad(sudut.slice(0, 4)), quad);
+                    }
+
+                    let geser = 0;
+
+                    if (mentah) {
+                        if (!quad) {
+                            quad = mentah;
+                        } else {
+                            geser = Math.max(...mentah.map((p, i) => {
+                                return Math.hypot(p.x - quad[i].x, p.y - quad[i].y);
+                            }));
+
+                            quad = quad.map((q, i) => {
+                                return {
+                                    x: q.x + 0.4 * (mentah[i].x - q.x),
+                                    y: q.y + 0.4 * (mentah[i].y - q.y)
+                                };
+                            });
+                        }
+
+                        hilang = 0;
+                    } else {
+                        hilang++;
+                    }
+
+                    let aktif = hilang < 6 && quad;
+
+                    if (aktif) {
+                        let q = quad;
+
+                        let diag = (Math.hypot(q[2].x - q[0].x, q[2].y - q[0].y) + Math.hypot(q[3].x - q[1].x, q[3].y - q[1].y)) / 2;
+
+                        if (diag < 120) {
+                            centerEl.style.display = 'none';
+                            mulaiDiam = null;
+                        } else {
+                            if (geser > 9 || !mulaiDiam) {
+                                mulaiDiam = now;
+                            }
+
+                            let sisa = 3 - (now - mulaiDiam);
+                            let siap = sisa < 2.75;
+
+                            // Gambar portal kayak di video
+                            drawPortal(q, siap);
+
+                            if (sisa <= 0) {
+                                let bw = Math.max(120, Math.min(640, Math.hypot(q[1].x - q[0].x, q[1].y - q[0].y) | 0));
+                                let bh = Math.max(120, Math.min(640, Math.hypot(q[3].x - q[0].x, q[3].y - q[0].y) | 0));
+
+                                frameCtx.drawImage(canvas, 0, 0);
+
+                                let warped = warpPerspective(frameCanvas, q, bw, bh);
+                                let wctx = warped.getContext('2d');
+                                let id = wctx.getImageData(0, 0, bw, bh);
+                                let out = applyLens(id, LENSA[idxLensa]);
+                                wctx.putImageData(out, 0, 0);
+
+                                let saveC = document.createElement('canvas');
+                                saveC.width = bw;
+                                saveC.height = bh;
+                                saveC.getContext('2d').drawImage(warped, 0, 0);
+
+                                simpan(saveC, LENSA[idxLensa]);
+
+                                mulaiDiam = null;
+                                hilang = 99;
+                                quad = null;
+                                centerEl.style.display = 'none';
+                            } else if (siap) {
+                                centerEl.style.display = 'block';
+
+                                let n = Math.ceil(sisa);
+
+                                countNum.textContent = n;
+
+                                if (n === 3) {
+                                    countNum.className = 'c3';
+                                } else if (n === 2) {
+                                    countNum.className = 'c2';
+                                } else {
+                                    countNum.className = 'c1';
+                                }
+                            } else {
+                                centerEl.style.display = 'none';
+                            }
+                        }
+                    } else {
+                        centerEl.style.display = 'none';
+                        mulaiDiam = null;
+
+                        if (hilang > 20) {
+                            quad = null;
+                        }
+                    }
+
+                    // Gesture tunjuk 2 detik = pindah ke mode gambar
+                    let pemicu = null;
+
+                    info.forEach(({ f, px }) => {
+                        if (isTunjukKetat(f) && !pemicu) {
+                            pemicu = px[8];
+                        }
+                    });
+
+                    if (pemicu && !aktif) {
+                        if (!mulaiGanti) {
+                            mulaiGanti = now;
+                        }
+
+                        if (now - mulaiGanti >= 2) {
+                            toggleMode();
+                            mulaiGanti = null;
+                            quad = null;
+                            hint.textContent = "TUNJUK = GAMBAR • KEPAL = HAPUS • TELAPAK 2 DETIK = BALIK";
+                            hint.classList.remove('hide');
+                        }
+                    } else {
+                        mulaiGanti = null;
+                    }
+
+                    // Gambar skeleton tangan, pakai px yang sudah di-mirror
+                    info.forEach(({ px, f }) => {
+                        if (isL(f)) {
+                            drawHand(px, '#FF00C8');
+                        } else {
+                            drawHand(px, 'rgba(255, 255, 255, 0.45)');
+                        }
+                    });
+
+                    // Gambar ulang portal di atas skeleton, biar portal paling atas kayak di video
+                    if (aktif && quad) {
+                        let q = quad;
+
+                        let diag2 = (Math.hypot(q[2].x - q[0].x, q[2].y - q[0].y) + Math.hypot(q[3].x - q[1].x, q[3].y - q[1].y)) / 2;
+
+                        if (diag2 >= 120) {
+                            let sudahDiam = false;
+
+                            if (mulaiDiam) {
+                                sudahDiam = (now - mulaiDiam) > 0.25;
+                            }
+
+                            drawPortal(q, sudahDiam);
+                        }
+                    }
+                }
+
+                // --------------------------------------------------------
+                // MODE GAMBAR - LUKIS PAKAI TELUNJUK
+                // --------------------------------------------------------
+                else {
+                    let keluar = null;
+
+                    info.forEach(({ f, px }) => {
+                        if (isTelapak(f) && !keluar) {
+                            keluar = px[9];
+                        }
+                    });
+
+                    if (keluar) {
+                        if (!mulaiGanti) {
+                            mulaiGanti = now;
+                        }
+
+                        if (now - mulaiGanti >= 2) {
+                            toggleMode();
+                            mulaiGanti = null;
+                            quad = null;
+                            hilang = 99;
+                            hint.textContent = "Bentuk L 2 tangan, satukan, lalu tarik";
+                        }
+                    } else {
+                        mulaiGanti = null;
+
+                        let hapus = false;
+                        let gambarOk = false;
+                        let ujung = null;
+
+                        if (info.length) {
+                            let f = info[0].f;
+                            let px = info[0].px;
+
+                            ujung = px[8];
+
+                            if (isKepal(f)) {
+                                hapus = true;
+                            } else if (isTunjuk(f)) {
+                                gambarOk = true;
+                            }
+                        }
+
+                        if (hapus) {
+                            kanvas.getContext('2d').clearRect(0, 0, W, H);
+                            goresan = 0;
+                            menggambar = false;
+                            penaAkhir = null;
+                            penaHalus = null;
+                            by = 0;
+                            bt = 0;
+                        } else {
+                            if (gambarOk) {
+                                by++;
+                                bt = 0;
+                            } else {
+                                bt++;
+                                by = 0;
+                            }
+
+                            if (!menggambar && by >= 2) {
+                                menggambar = true;
+                            } else if (menggambar && bt >= 4) {
+                                menggambar = false;
+                                penaAkhir = null;
+                                penaHalus = null;
+                            }
+
+                            if (menggambar && gambarOk && ujung) {
+                                let p = { x: ujung.x, y: ujung.y };
+
+                                if (!penaHalus) {
+                                    penaHalus = p;
+                                } else {
+                                    penaHalus = {
+                                        x: penaHalus.x + 0.5 * (p.x - penaHalus.x),
+                                        y: penaHalus.y + 0.5 * (p.y - penaHalus.y)
+                                    };
+                                }
+
+                                let titik = {
+                                    x: Math.round(penaHalus.x),
+                                    y: Math.round(penaHalus.y)
+                                };
+
+                                if (penaAkhir) {
+                                    let d = Math.abs(titik.x - penaAkhir.x) + Math.abs(titik.y - penaAkhir.y);
+
+                                    if (d < 160) {
+                                        let kctx = kanvas.getContext('2d');
+                                        kctx.strokeStyle = PENA[idxPena];
+                                        kctx.lineWidth = 6;
+                                        kctx.lineCap = 'round';
+                                        kctx.beginPath();
+                                        kctx.moveTo(penaAkhir.x, penaAkhir.y);
+                                        kctx.lineTo(titik.x, titik.y);
+                                        kctx.stroke();
+                                        goresan++;
+                                    }
+                                }
+
+                                penaAkhir = titik;
+
+                                ctx.strokeStyle = PENA[idxPena];
+                                ctx.lineWidth = 2;
+                                ctx.beginPath();
+                                ctx.arc(titik.x, titik.y, 12, 0, 7);
+                                ctx.stroke();
+                            } else if (ujung) {
+                                ctx.strokeStyle = '#888';
+                                ctx.beginPath();
+                                ctx.arc(ujung.x, ujung.y, 9, 0, 7);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+
+                    info.forEach(({ px }) => {
+                        drawHand(px, 'rgba(255, 255, 255, 0.4)');
+                    });
+
+                    ctx.drawImage(kanvas, 0, 0);
+                }
+            }
+
+            requestAnimationFrame(loop);
+        }
+    </script>
 </body>
 </html>
