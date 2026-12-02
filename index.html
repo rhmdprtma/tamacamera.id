@@ -2,7 +2,9 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080611">
+<meta name="description" content="tamacamera.id — kamera gesture retro by Tama-ID">
 <title>tamacamera.id - by Tama-ID</title>
 <link rel="icon" href="logo.jpg">
 <style>
@@ -71,6 +73,47 @@ video{display:none}
 #viewer img{max-width:100%;max-height:75vh;border-radius:16px;object-fit:contain}
 #viewer .vbtn{margin-top:14px;display:flex;gap:8px;width:100%}
 #viewer .vbtn button{flex:1;padding:13px;border-radius:999px;border:none;font-weight:900}
+
+/* ===== HYBRID EDITION: RESPONSIVE / CAMERA UI POLISH =====
+:root{--accent:#ff35dc;--accent2:#8b5cf6;--cyan:#20eaff;--glass:rgba(10,8,20,.62);--line:rgba(255,255,255,.15);--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+body{background:#05040a;overscroll-behavior:none}
+#wrap{height:100vh;height:100dvh;isolation:isolate}
+video,#out{width:100%;height:100%;object-fit:cover;image-rendering:auto}
+#top{padding:calc(12px + var(--safe-t)) 14px 0;gap:10px}
+.top-left,#rpy,#hint,#status,#debugBox{background:var(--glass);border-color:var(--line);box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.top-left{backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35)}
+.top-left img{border-color:var(--accent);box-shadow:0 0 12px rgba(255,53,220,.28)}
+#rpy{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#hint{top:calc(76px + var(--safe-t));max-width:calc(100vw - 28px);white-space:normal;width:max-content;max-width:min(92vw,520px)}
+#status{bottom:calc(186px + var(--safe-b));max-width:calc(100vw - 24px)}
+#bottom{padding:12px 14px calc(12px + var(--safe-b));background:linear-gradient(180deg,transparent 0%,rgba(4,3,10,.76) 22%,rgba(4,3,10,.96) 100%);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25)}
+.lens,.btn{transition:transform .16s ease,background .16s ease,border-color .16s ease;touch-action:manipulation}
+.lens:active,.btn:active{transform:scale(.96)}
+.lens.on{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 22px rgba(255,53,220,.32)}
+.btn{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);min-height:36px}
+.btn.on{background:var(--cyan);border-color:var(--cyan)}
+#shutter{width:72px;height:72px;border:5px solid var(--accent);box-shadow:0 0 0 5px rgba(255,255,255,.14),0 0 30px rgba(255,53,220,.38);transition:transform .14s ease}
+#shutter:active{transform:scale(.9)}
+#start{padding:calc(24px + var(--safe-t)) 24px calc(24px + var(--safe-b));background:radial-gradient(ellipse at 50% 12%,rgba(168,85,247,.28),transparent 42%),radial-gradient(ellipse at 85% 80%,rgba(255,0,200,.12),transparent 38%),linear-gradient(155deg,#10091c,#05040a 65%);}
+#start:before{content:"";position:absolute;inset:16px;border:1px solid rgba(255,255,255,.07);border-radius:30px;pointer-events:none}
+#start>img{width:clamp(100px,26vw,150px)!important;height:clamp(100px,26vw,150px)!important;border-radius:28px!important;border-color:rgba(255,255,255,.6)!important;box-shadow:0 0 48px rgba(168,85,247,.38)!important}
+#start h1{font-size:clamp(30px,8vw,42px);letter-spacing:-1.2px;margin:18px 0 8px}
+#start h1 span{background:linear-gradient(90deg,#ff48df,#a78bfa);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none}
+#start p{max-width:420px}
+#startBtn{background:linear-gradient(120deg,#ff35dc,#8b5cf6 65%,#4f46e5);padding:16px 30px;min-height:54px;box-shadow:0 12px 34px rgba(168,85,247,.3);transition:transform .18s ease,filter .18s ease}
+#startBtn:active{transform:scale(.97);filter:brightness(1.12)}
+#gallery{background:radial-gradient(ellipse at top,#21102b,#09090d 50%);padding:calc(14px + var(--safe-t)) 14px calc(24px + var(--safe-b))}
+#galHead{background:rgba(9,9,13,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.galItem{border-color:rgba(255,255,255,.1);box-shadow:0 8px 22px rgba(0,0,0,.18);transition:transform .18s ease}
+.galItem:active{transform:scale(.985)}
+#closeGal{background:linear-gradient(100deg,var(--accent),var(--accent2));box-shadow:0 6px 20px rgba(255,53,220,.18)}
+#viewer{padding:calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#viewer img{box-shadow:0 18px 60px rgba(0,0,0,.55)}
+button{font:inherit;cursor:pointer;user-select:none;-webkit-user-select:none}
+@media(min-width:700px){#bottom{padding-left:clamp(18px,5vw,56px);padding-right:clamp(18px,5vw,56px)}#ctrl{max-width:900px;margin:auto}#lensRow,#penRow{max-width:900px;margin-left:auto;margin-right:auto}#subRow{max-width:900px;margin-left:auto;margin-right:auto}#galList{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}#status{bottom:190px}}
+@media(max-width:380px){#top{padding-left:8px;padding-right:8px}.top-left{gap:6px;padding-right:8px}.top-left b{font-size:10px}#rpy{font-size:9px;padding:6px 8px}.btn{padding:8px 7px;font-size:10px}#shutter{width:60px;height:60px}.ctrl-side{gap:4px}#subRow .btn{padding:7px 8px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -110,7 +153,7 @@ video{display:none}
 
 <script type="module">
 import {HandLandmarker, FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
-const video=document.getElementById('cam'), canvas=document.getElementById('out'), ctx=canvas.getContext('2d');
+const video=document.getElementById('cam'), canvas=document.getElementById('out'), ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
 const hint=document.getElementById('hint'), centerEl=document.getElementById('center'), statusEl=document.getElementById('status'), clockEl=document.getElementById('clock'), rpyEl=document.getElementById('rpy'), debugBox=document.getElementById('debugBox'), toastEl=document.getElementById('toast');
 const LENSA=["MONO","KONTRAS","FILM","GARIS","AMBANG","DITHER","NEGATIF"];
 let idxLensa=0, mode="LENSA", quad=null, hilang=99, mulaiDiam=null, mulaiGanti=null, facing="user";
@@ -126,7 +169,7 @@ PENA.forEach((c,i)=>{let b=document.createElement('button');b.className='pen'+(i
 // ===== GALERI BARU: SAVE KE WEBSITE, BUKAN AUTO DOWNLOAD =====
 let fotoList=[];
 try{fotoList=JSON.parse(localStorage.getItem('tama_galeri')||'[]')}catch(e){fotoList=[]}
-function saveGaleri(){try{localStorage.setItem('tama_galeri',JSON.stringify(fotoList.slice(0,30)))}catch(e){}}
+function saveGaleri(){try{localStorage.setItem('tama_galeri',JSON.stringify(fotoList.slice(0,30)))}catch(e){try{fotoList=fotoList.slice(0,10);localStorage.setItem('tama_galeri',JSON.stringify(fotoList));showToast('Penyimpanan penuh • Galeri diringankan')}catch(err){showToast('Memori browser penuh • unduh foto lalu hapus beberapa')}}}
 function showToast(t){toastEl.textContent=t;toastEl.style.display='block';setTimeout(()=>toastEl.style.display='none',2200)}
 function renderGaleri(){
   document.getElementById('galCount').textContent=fotoList.length;
@@ -161,10 +204,22 @@ function warpPerspective(srcCanvas, srcQuad, W, H){let out=document.createElemen
 function claheApprox(gray,w,h){let out=new Uint8ClampedArray(gray.length);let tile=32;for(let ty=0;ty<h;ty+=tile) for(let tx=0;tx<w;tx+=tile){let hist=new Array(256).fill(0);let x1=Math.min(w,tx+tile),y1=Math.min(h,ty+tile);for(let y=ty;y<y1;y++) for(let x=tx;x<x1;x++) hist[gray[y*w+x]]++;let clip=40;let total=0;for(let i=0;i<256;i++){if(hist[i]>clip)hist[i]=clip;total+=hist[i]}let cdf=new Array(256);let s=0;for(let i=0;i<256;i++){s+=hist[i];cdf[i]=s/total*255}for(let y=ty;y<y1;y++) for(let x=tx;x<x1;x++) out[y*w+x]=cdf[gray[y*w+x]]}return out}
 function applyLens(imgData, name, t, seed){let d=imgData.data;let w=imgData.width,h=imgData.height;let gray=new Uint8ClampedArray(d.length/4);for(let i=0;i<gray.length;i++){let j=i*4;gray[i]=0.299*d[j]+0.587*d[j+1]+0.114*d[j+2]}let g2=claheApprox(gray,w,h);let out=new Uint8ClampedArray(d.length);const BAYER=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];let rnd=seed;function rand(){rnd=(rnd*9301+49297)%233280;return rnd/233280}for(let i=0;i<gray.length;i++){let g=g2[i];let v=g;if(name==="MONO") v=g;if(name==="KONTRAS"){v=Math.max(0,Math.min(255,Math.pow(g/255,1.6)*300-22))}if(name==="FILM"){v=g+(rand()-0.5)*22;v=Math.max(0,Math.min(255,v));v=v*0.92+10}if(name==="GARIS"){let x=i%w,y=(i/w)|0;let gx=0,gy=0;if(x>0&&x<w-1&&y>0&&y<h-1){gx=g2[i+1]-g2[i-1];gy=g2[i+w]-g2[i-w]}let e=Math.min(255,Math.abs(gx)+Math.abs(gy));v=Math.min(255,g*0.14+e)}if(name==="AMBANG"){v=g>128?255:0}if(name==="DITHER"){let x=i%w,y=(i/w)|0;let th=BAYER[(y%8)*8+(x%8)]*255/64;v=g>th?255:0}if(name==="NEGATIF") v=255-g;let j=i*4;out[j]=out[j+1]=out[j+2]=v;out[j+3]=255}return new ImageData(out,w,h)}
 function gradeRetro(ctx2,w,h){let grd=ctx2.createRadialGradient(w/2,h/2,Math.min(w,h)*0.2,w/2,h/2,Math.max(w,h)*0.75);grd.addColorStop(0,'rgba(0,0,0,0)');grd.addColorStop(1,'rgba(0,0,0,0.45)');ctx2.fillStyle=grd;ctx2.fillRect(0,0,w,h);ctx2.fillStyle='rgba(255,180,0,0.06)';ctx2.fillRect(0,0,w,h);ctx2.fillStyle='rgba(255,0,255,0.03)';ctx2.fillRect(0,0,w,h)}
-async function startCam(){if(video.srcObject){video.srcObject.getTracks().forEach(t=>t.stop())}let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:960},height:{ideal:540}},audio:false});video.srcObject=stream;await video.play();canvas.width=video.videoWidth||960;canvas.height=video.videoHeight||540;kanvas=document.createElement('canvas');kanvas.width=canvas.width;kanvas.height=canvas.height}
-async function init(){const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");landmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:"GPU"},runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:0.5,minTrackingConfidence:0.5});document.getElementById('start').style.display='none';await startCam();requestAnimationFrame(loop)}
+async function startCam(){
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Browser tidak mendukung akses kamera. Buka halaman melalui HTTPS.");
+  if(video.srcObject){video.srcObject.getTracks().forEach(t=>t.stop())}
+  const constraints={video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:60}},audio:false};
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia(constraints)}catch(first){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false})}
+  video.srcObject=stream;await video.play();
+  const track=stream.getVideoTracks()[0];try{await track.applyConstraints({advanced:[{focusMode:"continuous"},{exposureMode:"continuous"},{whiteBalanceMode:"continuous"}]})}catch(e){}
+  canvas.width=video.videoWidth||1280;canvas.height=video.videoHeight||720;
+  canvas.style.imageRendering="auto";
+  kanvas=document.createElement('canvas');kanvas.width=canvas.width;kanvas.height=canvas.height;
+  const kctx=kanvas.getContext('2d');if(kctx)kctx.imageSmoothingQuality='high';
+}
+async function init(){try{const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");landmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:"GPU"},runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:0.5,minTrackingConfidence:0.5});document.getElementById('start').style.display='none';await startCam();requestAnimationFrame(loop)}catch(e){document.getElementById('start').style.display='flex';showToast('Kamera gagal dibuka: '+(e.message||e));console.error(e)}}
 document.getElementById('startBtn').onclick=init;
-document.getElementById('flipBtn').onclick=async()=>{facing=facing==="user"?"environment":"user";try{await startCam()}catch(e){alert('Kamera belakang tidak ada')}};
+document.getElementById('flipBtn').onclick=async()=>{const prev=facing;facing=facing==="user"?"environment":"user";try{await startCam();showToast(facing==="user"?'Kamera depan aktif':'Kamera belakang aktif')}catch(e){facing=prev;alert('Kamera tidak tersedia: '+(e.message||e))}};
 document.getElementById('mirrorBtn').onclick=(e)=>{MIRROR=!MIRROR;e.target.textContent=MIRROR?"🪞 ON":"🪞 OFF";e.target.classList.toggle('on',MIRROR);hint.textContent=MIRROR?"MODE CERMIN ON - GERAKAN KE BALIK":"MODE CERMIN OFF - GERAKAN SAMA PERSIS"};
 document.getElementById('modeBtn').onclick=()=>{toggleMode()};
 function toggleMode(){mode=mode==="LENSA"?"GAMBAR":"LENSA";mulaiDiam=mulaiGanti=quad=null;document.getElementById('modeBtn').textContent=mode==="LENSA"?"✏️ GAMBAR":"📷 LENSA";penRow.style.display=mode==="GAMBAR"?"flex":"none"}
@@ -176,9 +231,9 @@ document.getElementById('saveBtn').onclick=()=>{if(mode==="GAMBAR"&&kanvas){let 
 document.getElementById('debugBtn').onclick=(e)=>{debug=!debug;debugBox.style.display=debug?"block":"none";e.target.classList.toggle('on',debug)};
 // ===== SIMPAN BARU: MASUK GALERI, GAK AUTO DOWNLOAD =====
 function simpan(cnv,tag){
-  // bikin versi kecil biar galeri gak berat, max 800px
-  let small=document.createElement('canvas');let scale=Math.min(1,800/Math.max(cnv.width,cnv.height));small.width=Math.round(cnv.width*scale);small.height=Math.round(cnv.height*scale);small.getContext('2d').drawImage(cnv,0,0,small.width,small.height);
-  let src=small.toDataURL('image/jpeg',0.85);
+  // Kompres secukupnya agar foto tetap tajam dan galeri tidak terlalu berat (maks. 1280px)
+  let small=document.createElement('canvas');let scale=Math.min(1,1280/Math.max(cnv.width,cnv.height));small.width=Math.round(cnv.width*scale);small.height=Math.round(cnv.height*scale);small.getContext('2d').drawImage(cnv,0,0,small.width,small.height);
+  let src=small.toDataURL('image/jpeg',0.92);
   let nama=tag+"_"+new Date().toISOString().replace(/[:.]/g,'-')+".jpg";
   fotoList.unshift({src,nama,lensa:tag,w:cnv.width,h:cnv.height,tgl:new Date().toLocaleString('id-ID')});
   if(fotoList.length>30)fotoList.pop();
