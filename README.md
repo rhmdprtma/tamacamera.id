@@ -1,5 +1,5 @@
-&#x20;\<div align="center">
-&#x20; \<img src="logo.jpg" alt="TamaCamera Logo" width="150">
+<div align="center">
+  <img src="logo.jpg" alt="TamaCamera Logo" width="150" style="border-radius:32px;object-fit:cover">
 
 # 📸 tamacamera.id
 
@@ -7,15 +7,15 @@
 
 **Capture the moment. Create your own retro style.**
 
-&#x20; \<img src="[https://img.shields.io/badge/Edition-Hybrid-ff35dc?style=for-the-badge](https://img.shields.io/badge/Edition-Hybrid-ff35dc?style=for-the-badge)">
-&#x20; \<img src="[https://img.shields.io/badge/Platform-Web-8b5cf6?style=for-the-badge](https://img.shields.io/badge/Platform-Web-8b5cf6?style=for-the-badge)">
-&#x20; \<img src="[https://img.shields.io/badge/Language-HTML%20%7C%20CSS%20%7C%20JS-20eaff?style=for-the-badge](https://img.shields.io/badge/Language-HTML%20%7C%20CSS%20%7C%20JS-20eaff?style=for-the-badge)">
+  <img src="https://img.shields.io/badge/Edition-Hybrid-ff35dc?style=for-the-badge" alt="Edition">
+  <img src="https://img.shields.io/badge/Platform-Web-8b5cf6?style=for-the-badge" alt="Platform">
+  <img src="https://img.shields.io/badge/Language-HTML_%7C_CSS_%7C_JS-20eaff?style=for-the-badge" alt="Language">
 
-&#x20; \<br>
+  <br>
 
 Aplikasi kamera berbasis web dengan kontrol gesture tangan, efek retro, dan galeri foto pribadi.
 
-\</div>
+</div>
 
 ---
 
@@ -36,34 +36,35 @@ Dibuat dengan tampilan modern, nuansa dark glass, serta desain responsif untuk p
 - 🎨 **Retro Filters** — 7 efek visual untuk menciptakan gaya foto unik.
 - ✏️ **Drawing Mode** — menggambar langsung pada tampilan kamera.
 - 🌈 **Pen Colors** — pilihan warna untuk mode menggambar.
-- 🪞 **Mirror Mode** — mengatur tampilan kamera menjadi mode cermin.
+- 🪞 **Mirror Mode** — mengatur tampilan kamera menjadi mode cermin. Default OFF biar gerakan gak kebalik.
 - 🔄 **Camera Switch** — berpindah antara kamera depan dan belakang.
-- 🗂️ **Photo Gallery** — menyimpan dan melihat hasil foto di galeri.
-- ⬇️ **Photo Download** — mengunduh foto ke perangkat.
+- 🗂️ **Photo Gallery** — menyimpan dan melihat hasil foto di galeri. Foto TIDAK auto download.
+- ⬇️ **Photo Download** — mengunduh foto ke perangkat, cuma dari galeri.
 - 🐛 **Debug Mode** — menampilkan informasi gesture dan status kamera.
 - 📱 **Responsive UI** — tampilan menyesuaikan layar mobile dan desktop.
 
 ## 🎞️ Retro Lens
 
-| Lens    | Effect         |
+| Lens | Effect |
 | ------- | -------------- |
-| MONO    | Monochrome     |
-| KONTRAS | High Contrast  |
-| FILM    | Film Grain     |
-| GARIS   | Edge Lines     |
-| AMBANG  | Threshold      |
-| DITHER  | Dither Pattern |
+| MONO | Monochrome |
+| KONTRAS | High Contrast |
+| FILM | Film Grain |
+| GARIS | Edge Lines |
+| AMBANG | Threshold |
+| DITHER | Dither Pattern |
 | NEGATIF | Negative Color |
 
 ## 🖐️ Gesture Controls
 
-| Gesture                      | Action                                |
+| Gesture | Action |
 | ---------------------------- | ------------------------------------- |
-| Bentuk L dengan kedua tangan | Membuat bingkai foto                  |
-| Tahan bingkai selama 3 detik | Mengambil foto otomatis               |
-| Gesture tunjuk               | Mengaktifkan mode gambar              |
-| Kepalan tangan               | Menghapus gambar                      |
-| Telapak tangan               | Berpindah mode sesuai kontrol gesture |
+| Bentuk L dengan kedua tangan | Membuat bingkai foto |
+| Tahan bingkai selama 3 detik | Mengambil foto otomatis |
+| Gesture tunjuk ketat tahan 2 detik | Mengaktifkan mode gambar |
+| Kepalan tangan | Menghapus gambar |
+| Telapak tangan tahan 2 detik | Berpindah ke Mode LENSA |
+| Di Mode Gambar: Peace | PINDAH (angkat pena) |
 
 ## 🛠️ Technologies
 
@@ -84,27 +85,27 @@ tamacamera.id/
 ├── logo.jpg
 └── manifest.json
 ```
-
 ## 📥 Installation
 
-1. Clone atau download repository ini.
-2. Pastikan file `logo.jpg` berada di folder yang sama dengan `index.html`.
-3. Jalankan project melalui server web yang mendukung HTTPS.
-4. Buka halaman aplikasi melalui browser.
-5. Izinkan akses kamera ketika browser meminta permission.
+ 1.  Clone atau download repository ini.
+ 2.  Pastikan file logo.jpg berada di folder yang sama dengan index.html.
+ 3.  Jalankan project melalui server web yang mendukung HTTPS.
+ 4.  Buka halaman aplikasi melalui browser.
+ 5.  Izinkan akses kamera ketika browser meminta permission.
 
-> Akses kamera membutuhkan browser yang mendukung `getUserMedia` dan konteks aman seperti HTTPS atau localhost.
+Akses kamera membutuhkan browser yang mendukung getUserMedia dan konteks aman seperti HTTPS atau localhost.
 
 ## 📱 How to Use
 
-1. Buka aplikasi tamacamera.id.
-2. Tekan tombol **BUKA KAMERA**.
-3. Izinkan akses kamera.
-4. Bentuk gesture L menggunakan kedua tangan.
-5. Atur posisi bingkai hingga sesuai.
-6. Tahan posisi selama 3 detik untuk mengambil foto.
-7. Foto akan tersimpan di galeri aplikasi.
-8. Pilih foto untuk melihat, mengunduh, atau menghapusnya.
+ 1.  Buka aplikasi tamacamera.id.
+ 2.  Tekan tombol BUKA KAMERA.
+ 3.  Izinkan akses kamera.
+ 4.  PASTIIN tombol 🪞 OFF! Kalo ON, gerakan lu kebalik.
+ 5.  Bentuk gesture L menggunakan kedua tangan.
+ 6.  Atur posisi bingkai hingga sesuai.
+ 7.  Tahan posisi selama 3 detik untuk mengambil foto.
+ 8.  Foto akan tersimpan di galeri aplikasi.
+ 9.  Pilih foto untuk melihat, mengunduh, atau menghapusnya.
 
 ## 🔐 Privacy
 
@@ -116,31 +117,30 @@ Gunakan aplikasi hanya pada perangkat dan browser yang kamu percaya.
 
 ## 👨‍💻 Developer
 
-\<div align="center">   \<img src="logo.jpg" alt="Tama-ID" width="90">
+<div align="center">
+  <img src="logo.jpg" alt="Tama-ID" width="90" style="border-radius:20px;object-fit:cover">
 
-**Tama-ID**
+Tama-ID
 
 Creator of tamacamera.id
 
-*Tama Blackdoor*
+Tama Blackdoor
 
-\</div>
+</div>
 
 ## ⭐ Support GitHub
 
-Jika kamu menyukai project **tamacamera.id**, dukung pengembangannya dengan cara:
+Jika kamu menyukai project tamacamera.id, dukung pengembangannya dengan cara:
 
-- ⭐ Berikan **Star** pada repository GitHub.
-- 🍴 Fork repository untuk mengembangkan versi kamu sendiri.
-- 📢 Bagikan project ini kepada teman atau komunitas.
-- 🐛 Laporkan bug atau berikan saran melalui GitHub Issues.
+ •  ⭐ Berikan Star pada repository GitHub.
+ •  🍴 Fork repository untuk mengembangkan versi kamu sendiri.
+ •  📢 Bagikan project ini kepada teman atau komunitas.
+ •  🐛 Laporkan bug atau berikan saran melalui GitHub Issues.
 
 Setiap dukungan membantu project ini terus berkembang.
 
-\<div align="center">
+<div align="center">
 
-**Made with by Tama-ID**
+Made with by Tama-ID
 
 © Tama-ID · tamacamera.id
-
-\</div>
